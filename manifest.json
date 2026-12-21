@@ -1,12 +1,14 @@
+
 {
   "background_color": "#101a30",
   "dir": "ltr",
   "display": "standalone",
   "name": "Barcode Scanner",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/Barcode-Scanner/",
   "short_name": "Barcode",
-  "start_url": "/",
+  "start_url": "/Barcode-Scanner/",
   "theme_color": "#101a30",
-  "description": "تطبيق عربي لمسح الباركود وإدارة الأصناف والكميات وتصدير البيانات إلى Excel."
+  "description": "تطبيق عربي لمسح الباركود وإدارة الأصناف والكميات وتصدير البيانات إلى Excel.",
+  "id": "/Barcode-Scanner/"
 }
