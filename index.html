@@ -362,6 +362,11 @@ let captureBusy=false;
 let holdPointer=null;
 let lastCapturedCode="";
 let lastDetectedCode="";
+let readyCode="";
+let lastSuccessfulScanAt=0;
+
+const SCAN_INTERVAL_MS=1500;
+
 let selectedQty=1;
 let quantityMode="single";
 let lang=localStorage.getItem("barcodeLang")||"ar";
@@ -754,6 +759,7 @@ async function startScanner(){
   readyCode="";
   lastDetectedCode="";
   lastCapturedCode="";
+  lastSuccessfulScanAt=0;
   captureRequested=false;
   captureBusy=false;
   scanActive=true;
@@ -786,7 +792,16 @@ async function scanFrame(){
       readyCode=code;
       lastDetectedCode=code;
 
-      if(captureRequested&&!captureBusy&&code!==lastCapturedCode){
+      const now=Date.now();
+      const cooldownFinished=
+       now-lastSuccessfulScanAt>=SCAN_INTERVAL_MS;
+
+      if(
+       captureRequested&&
+       !captureBusy&&
+       code!==lastCapturedCode&&
+       cooldownFinished
+      ){
        captureBusy=true;
 
        const qty=quantityMode==="single"?1:selectedQty;
@@ -794,6 +809,7 @@ async function scanFrame(){
 
        if(success){
         lastCapturedCode=code;
+        lastSuccessfulScanAt=Date.now();
        }
 
        captureBusy=false;
