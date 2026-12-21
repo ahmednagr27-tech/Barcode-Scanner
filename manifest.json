@@ -10,5 +10,19 @@
   "start_url": "/Barcode-Scanner/",
   "theme_color": "#101a30",
   "description": "تطبيق عربي لمسح الباركود وإدارة الأصناف والكميات وتصدير البيانات إلى Excel.",
-  "id": "/Barcode-Scanner/"
+  "id": "/Barcode-Scanner/",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
