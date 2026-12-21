@@ -11,98 +11,78 @@
 <style>
 *{box-sizing:border-box}
 :root{
- --bg:#0b1224;
- --panel:#151f38;
- --panel2:#1c2947;
- --blue:#3988ff;
- --cyan:#20d4d2;
- --text:#f3f6ff;
- --muted:#9ba9c4;
- --red:#ff5570;
- --green:#13c9a5;
+ --bg:#081326;--panel:#142440;--panel2:#1c3153;
+ --blue:#3988ff;--cyan:#20d4d2;--text:#f3f6ff;
+ --muted:#9baac5;--red:#ff5570;--green:#13c9a5;
 }
 html,body{
- margin:0;width:100%;height:100%;
- background:var(--bg);color:var(--text);
- font-family:Arial,Tahoma,sans-serif;
- overflow:hidden;
+ margin:0;width:100%;height:100%;background:var(--bg);
+ color:var(--text);font-family:Arial,Tahoma,sans-serif;overflow:hidden;
 }
 button,input{font:inherit}
 button{cursor:pointer;touch-action:manipulation}
 .app{
- width:100%;max-width:650px;height:100dvh;
- min-height:580px;margin:auto;padding:10px 13px;
- display:flex;flex-direction:column;gap:9px;
- background:linear-gradient(145deg,#0b1224,#111d38);
- overflow:hidden;
+ width:100%;max-width:650px;height:100dvh;min-height:560px;
+ margin:auto;padding:10px 13px;display:flex;flex-direction:column;
+ gap:8px;overflow:hidden;
+ background:radial-gradient(ellipse at top,#1b3761 0%,#0b1830 43%,#081326 100%);
 }
 header{
- min-height:49px;display:flex;align-items:center;
+ min-height:47px;display:flex;align-items:center;
  justify-content:space-between;flex-shrink:0;
 }
 .brand{display:flex;align-items:center;gap:10px}
 .logo{
- width:43px;height:43px;border-radius:14px;
- background:linear-gradient(135deg,#3988ff,#20d4d2);
+ width:42px;height:42px;border-radius:14px;
+ background:linear-gradient(135deg,#55a4ff,#16d4d0);
  display:grid;place-items:center;font-size:25px;
- box-shadow:0 5px 20px #20d4d244;
+ box-shadow:0 5px 22px #20d4d244;
 }
 h1{font-size:18px;margin:0}
 .subtitle{font-size:10px;color:var(--muted);margin-top:4px}
 .lang{
- background:var(--panel2);color:white;
- border:1px solid #354565;padding:8px 12px;
- border-radius:10px;font-weight:bold;
+ background:#1b3153;color:white;border:1px solid #3b5b84;
+ padding:8px 12px;border-radius:10px;font-weight:bold;
 }
-.stats{
- display:grid;grid-template-columns:1fr 1fr;
- gap:9px;flex-shrink:0;
-}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0}
 .stat{
- background:#172440;border:1px solid #293957;
- border-radius:13px;padding:9px 13px;
+ background:linear-gradient(135deg,#1a3153,#142440);
+ border:1px solid #2b4a70;border-radius:13px;padding:8px 12px;
  display:flex;align-items:center;justify-content:space-between;
 }
 .stat small{color:var(--muted);font-size:11px}
-.stat strong{font-size:22px;color:var(--cyan)}
+.stat strong{font-size:21px;color:var(--cyan)}
 .card{
- background:linear-gradient(145deg,#182542,#121c33);
- border:1px solid #293957;border-radius:17px;
- padding:11px;flex-shrink:0;
+ background:linear-gradient(145deg,#192d4c,#11203a);
+ border:1px solid #2b4569;border-radius:16px;
+ padding:10px;flex-shrink:0;box-shadow:0 5px 16px #0002;
 }
-.scan-card{padding:11px}
-.card-title{
- font-size:13px;font-weight:bold;margin-bottom:9px;
-}
+.card-title{font-size:13px;font-weight:bold;margin-bottom:8px}
+.scan-card{padding:10px}
 .scan-area{
- background:#080f20;border:1px solid #314968;
- border-radius:13px;height:150px;
- display:flex;align-items:center;justify-content:center;
+ background:#071225;border:1px solid #35547a;border-radius:13px;
+ height:132px;display:flex;align-items:center;justify-content:center;
  overflow:hidden;position:relative;
 }
-.scan-area video{
- width:100%;height:100%;object-fit:cover;display:none;
-}
+.scan-area video{width:100%;height:100%;object-fit:cover;display:none}
 .scan-placeholder{text-align:center;padding:10px}
-.scan-icon{font-size:39px;margin-bottom:5px}
-.scan-placeholder div:last-child{font-size:12px;color:var(--muted)}
+.scan-icon{font-size:37px;margin-bottom:4px;color:var(--cyan)}
+.scan-placeholder div:last-child{font-size:11px;color:var(--muted)}
 .scan-line{
- position:absolute;left:8%;right:8%;height:2px;
+ position:absolute;left:8%;right:8%;height:2px;top:50%;
  background:var(--cyan);box-shadow:0 0 15px var(--cyan);
- top:50%;display:none;animation:move 1.5s infinite alternate;
- pointer-events:none;
+ display:none;animation:move 1.5s infinite alternate;pointer-events:none;
 }
 @keyframes move{from{top:25%}to{top:75%}}
 .detected{
- display:flex;align-items:center;justify-content:space-between;
- gap:8px;margin-top:8px;padding:8px 10px;
- border-radius:10px;background:#0c1c30;
- border:1px solid #284568;min-height:36px;
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ margin-top:7px;padding:7px 10px;border-radius:10px;
+ background:#0b1b31;border:1px solid #2b496e;min-height:34px;
 }
 .detected small{color:var(--muted);font-size:10px}
 .detected strong{
- color:var(--cyan);font-size:13px;
- direction:ltr;overflow:hidden;text-overflow:ellipsis;
+ color:var(--cyan);font-size:13px;direction:ltr;
+ overflow:hidden;text-overflow:ellipsis;
 }
 .status-dot{
  width:8px;height:8px;border-radius:50%;
@@ -110,135 +90,123 @@ h1{font-size:18px;margin:0}
 }
 .status-dot.ready{background:var(--green);box-shadow:0 0 10px var(--green)}
 .btn{
- border:0;border-radius:11px;padding:11px 13px;
+ border:0;border-radius:11px;padding:10px 12px;
  font-weight:bold;color:white;width:100%;
  background:linear-gradient(110deg,#3988ff,#2860db);
 }
-.btn.secondary{background:#263653}
+.btn.secondary{background:linear-gradient(110deg,#344967,#263957)}
 .btn.green{background:linear-gradient(110deg,#08a99e,#16c7ad)}
 .btn.red{background:#9f2944}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.scan-buttons{display:flex;gap:8px;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scan-buttons{display:flex;gap:8px;margin-top:7px}
 .scan-buttons .btn{flex:1}
 .capture-btn{
- margin-top:8px;min-height:47px;font-size:15px;
+ margin-top:7px;min-height:43px;font-size:14px;
  background:linear-gradient(110deg,#08bba9,#16d3bb);
  box-shadow:0 5px 18px #08bba933;
 }
-.capture-btn:disabled{box-shadow:none}
-.camera-note{
- color:var(--muted);font-size:10px;
- line-height:1.5;margin:7px 2px 0;
+.capture-btn.waiting{
+ background:linear-gradient(110deg,#d18b26,#e6a83b);
+ color:#101a30;
 }
-.quantity-card{padding:10px 12px}
+.camera-note{
+ color:var(--muted);font-size:9px;line-height:1.4;
+ margin:6px 2px 0;
+}
+.quantity-card{padding:9px 11px}
 .quantity-top{
  display:flex;align-items:center;justify-content:space-between;
- gap:8px;margin-bottom:8px;
+ gap:8px;margin-bottom:7px;
 }
 .quantity-top .card-title{margin:0}
 .mode-buttons{display:flex;gap:5px}
 .mode-btn{
- border:1px solid #354765;background:#202f4d;
- color:#b8c5dc;padding:7px 10px;border-radius:9px;
- font-size:10px;font-weight:bold;
+ border:1px solid #3b5274;background:#203653;color:#c5d2e8;
+ padding:6px 9px;border-radius:9px;font-size:10px;font-weight:bold;
 }
-.mode-btn.active{
- background:#185a75;color:white;border-color:#20d4d2;
-}
-.quantity-control{
- display:flex;align-items:center;gap:9px;
-}
+.mode-btn.active{background:#12617b;color:white;border-color:#20d4d2}
+.quantity-control{display:flex;align-items:center;gap:9px}
 .qty-adjust{
- width:39px;height:36px;border:0;border-radius:10px;
- color:white;font-size:23px;font-weight:bold;
- background:#293e60;flex-shrink:0;
+ width:37px;height:33px;border:0;border-radius:10px;
+ color:white;font-size:22px;font-weight:bold;
+ background:#2c4568;flex-shrink:0;
 }
 .qty-adjust:disabled{opacity:.3}
 .selected-qty{
- flex:1;text-align:center;font-size:22px;
- font-weight:bold;color:var(--cyan);
- background:#0c162c;border:1px solid #354765;
- border-radius:10px;padding:5px;
+ flex:1;text-align:center;font-size:21px;font-weight:bold;
+ color:var(--cyan);background:#0c1b32;
+ border:1px solid #385477;border-radius:10px;padding:4px;
 }
-.quantity-hint{
- font-size:9px;color:var(--muted);
- text-align:center;margin-top:5px;
-}
+.quantity-hint{font-size:9px;color:var(--muted);text-align:center;margin-top:4px}
 .manual-row{display:flex;gap:7px;align-items:center}
-.manual-row input{
- min-width:0;flex:1;width:100%;height:40px;
- border-radius:10px;border:1px solid #354765;
- background:#0c162c;color:white;padding:0 10px;
- outline:none;font-size:13px;
+.manual-row input,.search-box{
+ min-width:0;width:100%;height:38px;border-radius:10px;
+ border:1px solid #3a5275;background:#0c1b32;
+ color:white;padding:0 10px;outline:none;font-size:12px;
 }
-.manual-row input:focus{border-color:var(--cyan)}
-.manual-row .btn{width:auto;height:40px;padding:0 14px;white-space:nowrap}
-.manual-title{
- font-size:11px;color:var(--muted);margin-bottom:7px;
-}
+.manual-row input:focus,.search-box:focus{border-color:var(--cyan)}
+.manual-row .btn{width:auto;height:38px;padding:0 13px;white-space:nowrap}
+.manual-title{font-size:11px;color:var(--muted);margin-bottom:6px}
 .list-card{
- flex:1;min-height:70px;display:flex;
- flex-direction:column;overflow:hidden;
- padding:10px 11px;
+ flex:1;min-height:65px;display:flex;flex-direction:column;
+ overflow:hidden;padding:9px 10px;
 }
 .list-heading{
  display:flex;align-items:center;justify-content:space-between;
- flex-shrink:0;margin-bottom:8px;
+ flex-shrink:0;margin-bottom:7px;
 }
 .list-heading .card-title{margin:0}
 .list-badge{
  background:#203858;color:var(--cyan);
  border-radius:20px;padding:4px 9px;font-size:10px;
 }
+.search-wrap{flex-shrink:0;margin-bottom:7px}
+.search-box{height:34px}
 .items{
- flex:1;min-height:0;overflow-y:auto;
- display:flex;flex-direction:column;gap:6px;
- overscroll-behavior:contain;
+ flex:1;min-height:0;overflow-y:auto;display:flex;
+ flex-direction:column;gap:6px;overscroll-behavior:contain;
 }
 .items::-webkit-scrollbar{width:4px}
-.items::-webkit-scrollbar-thumb{background:#354765;border-radius:5px}
+.items::-webkit-scrollbar-thumb{background:#456080;border-radius:5px}
 .item{
  display:flex;align-items:center;justify-content:space-between;
- gap:8px;background:#0e1930;border:1px solid #293957;
- border-radius:11px;padding:8px 10px;flex-shrink:0;
+ gap:8px;background:#0e1d34;border:1px solid #2b4567;
+ border-radius:11px;padding:7px 9px;flex-shrink:0;
 }
 .item-info{flex:1;min-width:0}
 .barcode{
  font-size:12px;font-weight:bold;word-break:break-all;
- direction:ltr;text-align:right;
+ direction:ltr;text-align:right;color:#f3f6ff;
 }
-.qty-label{color:var(--cyan);font-weight:bold;font-size:11px;margin-top:4px}
+.qty-label{color:var(--cyan);font-weight:bold;font-size:10px;margin-top:3px}
 .item-actions{display:flex;align-items:center;gap:5px}
 .small-btn{
  border:0;border-radius:8px;padding:7px 9px;
- background:#293b5d;color:white;font-weight:bold;
+ background:#293f61;color:white;font-weight:bold;
 }
 .small-btn.delete{background:#702a40}
-.empty{text-align:center;color:var(--muted);padding:18px;font-size:12px}
-.list-footer{
- display:flex;gap:7px;flex-shrink:0;margin-top:8px;
-}
-.list-footer .btn{font-size:11px;padding:10px 5px}
+.empty{text-align:center;color:var(--muted);padding:15px;font-size:11px}
+.list-footer{display:flex;gap:7px;flex-shrink:0;margin-top:7px}
+.list-footer .btn{font-size:11px;padding:9px 5px}
 .toast{
- position:fixed;bottom:16px;left:50%;
- transform:translateX(-50%);
- background:#253957;color:white;
- border:1px solid #4c668c;padding:11px 17px;
- border-radius:12px;display:none;z-index:20;
- max-width:90%;text-align:center;font-size:12px;
- box-shadow:0 8px 25px #0007;
+ position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+ background:#253957;color:white;border:1px solid #4c668c;
+ padding:11px 17px;border-radius:12px;display:none;z-index:20;
+ max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007;
 }
 [dir="ltr"] .brand{direction:ltr}
 [dir="ltr"] .barcode{text-align:left}
 @media(max-height:700px){
  .app{gap:6px;padding:7px 10px}
- .scan-area{height:112px}
- .card{padding:9px}
- .stats .stat{padding:7px 10px}
- .logo{width:38px;height:38px}
- .capture-btn{min-height:40px}
- .quantity-card{padding:8px 10px}
- .qty-adjust{height:32px}
+ .scan-area{height:105px}
+ .card{padding:8px}
+ .stats .stat{padding:6px 9px}
+ .logo{width:37px;height:37px}
+ .capture-btn{min-height:38px}
+ .quantity-card{padding:7px 9px}
+ .qty-adjust{height:30px}
+ .manual-row input,.manual-row .btn{height:35px}
+ .search-box{height:31px}
 }
 @media(max-width:360px){
  h1{font-size:16px}
@@ -299,11 +267,11 @@ h1{font-size:18px;margin:0}
  </div>
 
  <button class="btn capture-btn" id="captureBtn" onclick="captureBarcode()" disabled>
-  اضغط لإضافة الباركود
+  ابدأ الالتقاط
  </button>
 
  <p class="camera-note" id="cameraNote">
-  الكاميرا تتعرف على الباركود وتنتظر ضغطك لتسجيله.
+  شغّل الكاميرا، وجّهها للباركود، ثم اضغط «ابدأ الالتقاط». التسجيل يتم بعد نجاح القراءة فقط.
  </p>
 </section>
 
@@ -339,6 +307,11 @@ h1{font-size:18px;margin:0}
   <span class="list-badge" id="listBadge">0 صنف</span>
  </div>
 
+ <div class="search-wrap">
+  <input class="search-box" id="searchInput" type="search"
+   placeholder="🔎 ابحث عن باركود داخل القائمة..." autocomplete="off">
+ </div>
+
  <div class="items" id="itemsList">
   <div class="empty" id="emptyMessage">لا توجد أصناف حتى الآن</div>
  </div>
@@ -362,6 +335,8 @@ let stream=null;
 let scanActive=false;
 let scanTimer=null;
 let scanningFrame=false;
+let captureRequested=false;
+let captureBusy=false;
 
 let readyCode="";
 let selectedQty=1;
@@ -370,90 +345,70 @@ let lang=localStorage.getItem("barcodeLang")||"ar";
 
 const translations={
 ar:{
- title:"ماسح الباركود",
- subtitle:"إدارة الباركود والكميات بسهولة",
- products:"عدد الأصناف",
- quantity:"إجمالي الكميات",
+ title:"ماسح الباركود",subtitle:"إدارة الباركود والكميات بسهولة",
+ products:"عدد الأصناف",quantity:"إجمالي الكميات",
  scan:"📷 مسح الباركود بالكاميرا",
  scanMessage:"وجه الكاميرا نحو الباركود",
- start:"📷 تشغيل الكاميرا",
- stop:"إيقاف الكاميرا",
- detected:"الباركود المكتشف",
- waiting:"في انتظار الباركود",
+ start:"📷 تشغيل الكاميرا",stop:"إيقاف الكاميرا",
+ detected:"الباركود المكتشف",waiting:"في انتظار الباركود",
  ready:"تم التعرف على الباركود",
- capture:"اضغط لإضافة الباركود",
- cameraNote:"الكاميرا تتعرف على الباركود وتنتظر ضغطك لتسجيله.",
+ capture:"ابدأ الالتقاط",capturing:"جاري البحث عن الباركود...",
+ cameraNote:"شغّل الكاميرا، وجّهها للباركود، ثم اضغط «ابدأ الالتقاط». التسجيل يتم بعد نجاح القراءة فقط.",
  cameraError:"تعذر تشغيل الكاميرا. تأكد من السماح باستخدامها.",
  unsupported:"المتصفح لا يدعم المسح التلقائي. يمكنك إدخال الباركود يدويًا.",
- quantityTitle:"⚙️ إعداد الكمية",
- single:"قطعة واحدة",
- bulk:"كمية محددة",
+ quantityTitle:"⚙️ إعداد الكمية",single:"قطعة واحدة",bulk:"كمية محددة",
  singleHint:"كل ضغطة تسجيل تضيف قطعة واحدة",
  bulkHint:"كل ضغطة تسجيل تضيف الكمية المحددة",
  manual:"✏️ إضافة باركود يدويًا",
- barcodePlaceholder:"أدخل رقم الباركود",
- add:"+ إضافة",
- list:"📦 قائمة الأصناف",
- empty:"لا توجد أصناف حتى الآن",
- export:"📊 Excel",
- clear:"🗑️ مسح الكل",
- edit:"تعديل الكمية",
- delete:"حذف",
+ barcodePlaceholder:"أدخل رقم الباركود",add:"+ إضافة",
+ list:"📦 قائمة الأصناف",empty:"لا توجد أصناف حتى الآن",
+ noSearch:"لا توجد نتائج مطابقة للبحث",
+ searchPlaceholder:"🔎 ابحث عن باركود داخل القائمة...",
+ export:"📊 Excel",clear:"🗑️ مسح الكل",
+ edit:"تعديل الكمية",delete:"حذف",
  confirm:"هل تريد مسح جميع الأصناف؟",
  invalid:"أدخل باركود وكمية صحيحة.",
  added:"تم تسجيل الباركود بنجاح",
- deleted:"تم حذف الصنف",
- edited:"تم تحديث الكمية",
+ deleted:"تم حذف الصنف",edited:"تم تحديث الكمية",
  noData:"لا توجد بيانات للتصدير",
  exported:"تم تجهيز ملف Excel",
- excelBarcode:"الباركود",
- excelQty:"الكمية",
- count:"صنف",
- countPlural:"أصناف",
- saved:"يتم حفظ البيانات على هذا الجهاز تلقائيًا."
+ excelBarcode:"الباركود",excelQty:"الكمية",
+ count:"صنف",countPlural:"أصناف",
+ saved:"يتم حفظ البيانات على هذا الجهاز تلقائيًا.",
+ soundError:"تم التسجيل"
 },
 en:{
- title:"Barcode Scanner",
- subtitle:"Manage barcodes and quantities easily",
- products:"Products",
- quantity:"Total Quantity",
+ title:"Barcode Scanner",subtitle:"Manage barcodes and quantities easily",
+ products:"Products",quantity:"Total Quantity",
  scan:"📷 Scan Barcode with Camera",
  scanMessage:"Point the camera at the barcode",
- start:"📷 Start Camera",
- stop:"Stop Camera",
- detected:"Detected Barcode",
- waiting:"Waiting for barcode",
- ready:"Barcode detected",
- capture:"Press to Add Barcode",
- cameraNote:"The camera detects the barcode and waits for your confirmation.",
+ start:"📷 Start Camera",stop:"Stop Camera",
+ detected:"Detected Barcode",waiting:"Waiting for barcode",
+ ready:"Barcode detected",capture:"Start Capture",
+ capturing:"Searching for barcode...",
+ cameraNote:"Start the camera, point it at a barcode, then press Start Capture. It is saved only after a successful read.",
  cameraError:"Could not start camera. Check camera permission.",
  unsupported:"Automatic scanning is not supported. Enter the barcode manually.",
- quantityTitle:"⚙️ Quantity Settings",
- single:"Single Item",
+ quantityTitle:"⚙️ Quantity Settings",single:"Single Item",
  bulk:"Selected Quantity",
  singleHint:"Each capture adds one item",
  bulkHint:"Each capture adds the selected quantity",
  manual:"✏️ Add Barcode Manually",
- barcodePlaceholder:"Enter barcode",
- add:"+ Add",
- list:"📦 Products List",
- empty:"No products yet",
- export:"📊 Excel",
- clear:"🗑️ Clear All",
- edit:"Edit Quantity",
- delete:"Delete",
+ barcodePlaceholder:"Enter barcode",add:"+ Add",
+ list:"📦 Products List",empty:"No products yet",
+ noSearch:"No matching results",
+ searchPlaceholder:"🔎 Search barcodes in the list...",
+ export:"📊 Excel",clear:"🗑️ Clear All",
+ edit:"Edit Quantity",delete:"Delete",
  confirm:"Delete all products?",
  invalid:"Enter a valid barcode and quantity.",
  added:"Barcode registered successfully",
- deleted:"Product deleted",
- edited:"Quantity updated",
- noData:"No data to export",
- exported:"Excel file prepared",
- excelBarcode:"Barcode",
- excelQty:"Quantity",
- count:"item",
- countPlural:"items",
- saved:"Your data is automatically saved on this device."
+ deleted:"Product deleted",edited:"Quantity updated",
+ noData:"No data to export",exported:"Excel file prepared",
+ excelBarcode:"Barcode",excelQty:"Quantity",
+ count:"item",countPlural:"items",
+ saved:"Your data is automatically saved on this device.",
+ soundError:"Registered"
 }
 };
 
@@ -485,13 +440,11 @@ function renderLanguage(){
   productsLabel:"products",quantityLabel:"quantity",
   scanTitle:"scan",scanMessage:"scanMessage",
   startBtn:"start",stopBtn:"stop",
-  detectedLabel:"detected",
-  quantityTitle:"quantityTitle",
+  detectedLabel:"detected",quantityTitle:"quantityTitle",
   singleMode:"single",bulkMode:"bulk",
   manualTitle:"manual",addBtn:"add",
-  listTitle:"list",emptyMessage:"empty",
-  exportBtn:"export",clearBtn:"clear",
-  cameraNote:"cameraNote"
+  listTitle:"list",exportBtn:"export",
+  clearBtn:"clear",cameraNote:"cameraNote"
  };
 
  Object.entries(map).forEach(([id,key])=>{
@@ -499,6 +452,7 @@ function renderLanguage(){
  });
 
  $("barcodeInput").placeholder=t("barcodePlaceholder");
+ $("searchInput").placeholder=t("searchPlaceholder");
  updateQuantityDisplay();
  updateScannerDisplay();
 }
@@ -531,15 +485,21 @@ function render(){
  const list=$("itemsList");
  list.innerHTML="";
 
- if(!records.length){
+ const search=$("searchInput").value.trim().toLowerCase();
+ const filtered=records
+  .map((item,index)=>({...item,originalIndex:index}))
+  .filter(item=>item.code.toLowerCase().includes(search));
+
+ if(!filtered.length){
   const empty=document.createElement("div");
   empty.className="empty";
-  empty.textContent=t("empty");
+  empty.textContent=records.length?t("noSearch"):t("empty");
   list.append(empty);
   return;
  }
 
- records.forEach((item,index)=>{
+ filtered.forEach(item=>{
+  const index=item.originalIndex;
   const row=document.createElement("div");
   row.className="item";
 
@@ -603,6 +563,7 @@ function addBarcode(code,qty=1,fromCamera=false){
 
  if(fromCamera){
   vibrateOnScan();
+  playScanSound();
  }
 
  notify(t("added"));
@@ -620,7 +581,7 @@ function addManual(){
 }
 
 function editItem(index){
- const value=prompt(t("quantity"),records[index].qty);
+ const value=prompt(t("edit"),records[index].qty);
  if(value===null)return;
 
  const qty=Number(value);
@@ -651,7 +612,33 @@ function clearAll(){
 
 function vibrateOnScan(){
  try{
-  if(navigator.vibrate)navigator.vibrate(120);
+  if(navigator.vibrate)navigator.vibrate(100);
+ }catch(e){}
+}
+
+function playScanSound(){
+ try{
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+
+  const context=new AudioContextClass();
+  const oscillator=context.createOscillator();
+  const gain=context.createGain();
+
+  oscillator.type="sine";
+  oscillator.frequency.setValueAtTime(1450,context.currentTime);
+  oscillator.frequency.setValueAtTime(1900,context.currentTime+0.07);
+
+  gain.gain.setValueAtTime(0.0001,context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.22,context.currentTime+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,context.currentTime+0.18);
+
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start();
+  oscillator.stop(context.currentTime+0.19);
+
+  oscillator.onended=()=>context.close();
  }catch(e){}
 }
 
@@ -688,16 +675,21 @@ function updateScannerDisplay(){
  $("detectedCode").textContent=readyCode||"---";
  $("statusDot").classList.toggle("ready",!!readyCode);
 
- if(readyCode){
-  $("captureBtn").disabled=false;
-  $("captureBtn").textContent=t("capture");
+ const button=$("captureBtn");
+ button.disabled=!scanActive||captureBusy;
+
+ button.classList.toggle("waiting",captureRequested);
+
+ if(captureRequested){
+  button.textContent=t("capturing");
  }else{
-  $("captureBtn").disabled=true;
-  $("captureBtn").textContent=lang==="ar"?"في انتظار الباركود":"Waiting for barcode";
+  button.textContent=t("capture");
  }
 }
 
 async function startScanner(){
+ if(scanActive)return;
+
  if(!("BarcodeDetector" in window)){
   notify(t("unsupported"));
   return;
@@ -744,7 +736,10 @@ async function startScanner(){
   $("stopBtn").style.display="block";
 
   readyCode="";
+  captureRequested=false;
+  captureBusy=false;
   scanActive=true;
+
   updateScannerDisplay();
   scanFrame();
 
@@ -765,14 +760,25 @@ async function scanFrame(){
   if(video.readyState>=2){
    const codes=await scanner.detect(video);
 
-   if(codes.length){
+   if(scanActive&&captureRequested&&codes.length){
     const code=String(codes[0].rawValue||"").trim();
 
-    if(code&&code!==readyCode){
+    if(code){
+     captureRequested=false;
+     captureBusy=true;
      readyCode=code;
      updateScannerDisplay();
+
+     const qty=quantityMode==="single"?1:selectedQty;
+     addBarcode(code,qty,true);
+
+     captureBusy=false;
+     updateScannerDisplay();
     }
-   }else if(readyCode){
+   }else if(scanActive&&codes.length){
+    readyCode=String(codes[0].rawValue||"").trim();
+    updateScannerDisplay();
+   }else if(scanActive&&!codes.length&&readyCode){
     readyCode="";
     updateScannerDisplay();
    }
@@ -782,21 +788,22 @@ async function scanFrame(){
  scanningFrame=false;
 
  if(scanActive){
-  scanTimer=setTimeout(scanFrame,140);
+  scanTimer=setTimeout(scanFrame,120);
  }
 }
 
 function captureBarcode(){
- if(!readyCode||!scanActive)return;
+ if(!scanActive||captureRequested||captureBusy)return;
 
- const code=readyCode;
- const qty=quantityMode==="single"?1:selectedQty;
-
- addBarcode(code,qty,true);
+ readyCode="";
+ captureRequested=true;
+ updateScannerDisplay();
 }
 
 function stopScanner(){
  scanActive=false;
+ captureRequested=false;
+ captureBusy=false;
  scanningFrame=false;
 
  if(scanTimer){
@@ -866,6 +873,8 @@ function exportExcel(){
 $("barcodeInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")addManual();
 });
+
+$("searchInput").addEventListener("input",render);
 
 loadData();
 renderLanguage();
