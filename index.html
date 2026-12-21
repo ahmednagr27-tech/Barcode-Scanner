@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101a30">
+<link rel="manifest" href="./manifest.json">
 <title>Barcode Scanner</title>
 
 <style>
@@ -173,7 +174,6 @@ let scanner=null;
 let stream=null;
 let scanActive=false;
 
-/* منع تكرار قراءة نفس الباركود وهو ظاهر أمام الكاميرا */
 let lockedCode="";
 let lastSeenAt=0;
 let scanningFrame=false;
@@ -442,7 +442,6 @@ async function scanFrame(){
     if(code){
      lastSeenAt=now;
 
-     /* إضافة الباركود مرة واحدة فقط حتى يختفي من الكاميرا */
      if(code!==lockedCode){
       lockedCode=code;
 
@@ -451,7 +450,6 @@ async function scanFrame(){
      }
     }
    }else{
-    /* السماح بقراءة نفس الباركود مرة أخرى بعد اختفائه */
     if(lockedCode && now-lastSeenAt>900){
      lockedCode="";
     }
@@ -531,6 +529,19 @@ $("barcodeInput").addEventListener("keydown",e=>{
 loadData();
 renderLanguage();
 render();
+
+/* تسجيل Service Worker */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js")
+   .then(registration=>{
+    console.log("Service Worker registered:",registration.scope);
+   })
+   .catch(error=>{
+    console.error("Service Worker registration failed:",error);
+   });
+ });
+}
 </script>
 </body>
 </html>
