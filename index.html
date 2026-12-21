@@ -911,22 +911,108 @@ function escapeHTML(value){
  }[c]));
 }
 
+/* تصدير Excel بتنسيق واضح وتلقائي */
 function exportExcel(){
  if(!records.length){
   notify(t("noData"));
   return;
  }
 
- const rows=records.map(r=>
-  `<tr><td>${escapeHTML(r.code)}</td><td>${r.qty}</td></tr>`
- ).join("");
+ const maxCodeLength=Math.max(
+  ...records.map(r=>String(r.code).length)
+ );
+
+ /* توسيع عمود الباركود حسب أطول كود */
+ const barcodeColumnWidth=Math.max(
+  220,
+  Math.min(1000,maxCodeLength*11+55)
+ );
+
+ const rows=records.map((r,index)=>`
+  <tr>
+   <td class="barcode-cell">${escapeHTML(r.code)}</td>
+   <td class="quantity-cell">${r.qty}</td>
+  </tr>
+ `).join("");
 
  const html=`
- <html><head><meta charset="UTF-8"></head>
- <body><table border="1">
- <tr><th>${t("excelBarcode")}</th><th>${t("excelQty")}</th></tr>
- ${rows}
- </table></body></html>`;
+ <html>
+ <head>
+  <meta charset="UTF-8">
+  <style>
+   body{
+    font-family:Arial,Tahoma,sans-serif;
+    padding:12px;
+   }
+
+   table{
+    border-collapse:collapse;
+    table-layout:auto;
+    direction:rtl;
+    width:auto;
+    mso-table-lspace:0pt;
+    mso-table-rspace:0pt;
+   }
+
+   th,td{
+    border:1px solid #333333;
+    padding:10px 14px;
+    height:30px;
+    vertical-align:middle;
+    font-size:12pt;
+    mso-border-alt:solid #333333 .75pt;
+   }
+
+   th{
+    background-color:#DCE6F1;
+    color:#17243A;
+    font-weight:bold;
+    text-align:center;
+    vertical-align:middle;
+    white-space:nowrap;
+   }
+
+   .barcode-cell{
+    width:${barcodeColumnWidth}px;
+    min-width:${barcodeColumnWidth}px;
+    text-align:center;
+    vertical-align:middle;
+    direction:ltr;
+    white-space:nowrap;
+    mso-number-format:"\\@";
+   }
+
+   .quantity-cell{
+    min-width:120px;
+    width:120px;
+    text-align:center;
+    vertical-align:middle;
+    font-weight:bold;
+    mso-number-format:"0";
+   }
+  </style>
+ </head>
+
+ <body>
+  <table>
+   <colgroup>
+    <col style="width:${barcodeColumnWidth}px">
+    <col style="width:120px">
+   </colgroup>
+
+   <thead>
+    <tr>
+     <th>${t("excelBarcode")}</th>
+     <th>${t("excelQty")}</th>
+    </tr>
+   </thead>
+
+   <tbody>
+    ${rows}
+   </tbody>
+  </table>
+ </body>
+ </html>`;
 
  const blob=new Blob(["\ufeff",html],{
   type:"application/vnd.ms-excel;charset=utf-8"
