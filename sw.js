@@ -1,4 +1,5 @@
-const CACHE_NAME = "barcode-scanner-v1";
+
+const CACHE_NAME = "barcode-scanner-v2";
 const CACHE_PREFIX = "barcode-scanner-";
 
 const FILES_TO_CACHE = [
@@ -11,10 +12,8 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(FILES_TO_CACHE);
-    })
+    }).then(() => self.skipWaiting())
   );
-
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
@@ -28,10 +27,8 @@ self.addEventListener("activate", event => {
           )
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
@@ -41,6 +38,33 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
+  // تحديث الصفحة من الإنترنت أولاً
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, copy);
+            });
+          }
+
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match(event.request) ||
+            await caches.match("./index.html")
+          );
+        })
+    );
+
+    return;
+  }
+
+  // باقي الملفات: الكاش أولاً مع الحفاظ على العمل بدون إنترنت
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
