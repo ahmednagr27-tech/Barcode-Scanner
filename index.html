@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#101a30">
 <link rel="manifest" href="./manifest.json">
 <title>Barcode Scanner</title>
@@ -11,159 +11,346 @@
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#0b1224;--panel:#151f38;--panel2:#1c2947;
-  --blue:#3988ff;--cyan:#20d4d2;--text:#f3f6ff;
-  --muted:#9ba9c4;--red:#ff5570;
+ --bg:#0b1224;
+ --panel:#151f38;
+ --panel2:#1c2947;
+ --blue:#3988ff;
+ --cyan:#20d4d2;
+ --text:#f3f6ff;
+ --muted:#9ba9c4;
+ --red:#ff5570;
+ --green:#13c9a5;
 }
-body{
-  margin:0;background:linear-gradient(145deg,#0b1224,#111d38);
-  color:var(--text);font-family:Arial,Tahoma,sans-serif;min-height:100vh;
+html,body{
+ margin:0;width:100%;height:100%;
+ background:var(--bg);color:var(--text);
+ font-family:Arial,Tahoma,sans-serif;
+ overflow:hidden;
 }
 button,input{font:inherit}
-button{cursor:pointer}
-.container{max-width:700px;margin:auto;padding:18px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
-.brand{display:flex;align-items:center;gap:12px}
+button{cursor:pointer;touch-action:manipulation}
+.app{
+ width:100%;max-width:650px;height:100dvh;
+ min-height:580px;margin:auto;padding:10px 13px;
+ display:flex;flex-direction:column;gap:9px;
+ background:linear-gradient(145deg,#0b1224,#111d38);
+ overflow:hidden;
+}
+header{
+ min-height:49px;display:flex;align-items:center;
+ justify-content:space-between;flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:10px}
 .logo{
-  width:52px;height:52px;border-radius:16px;
-  background:linear-gradient(135deg,#3988ff,#20d4d2);
-  display:grid;place-items:center;font-size:27px;
-  box-shadow:0 6px 25px #20d4d244;
+ width:43px;height:43px;border-radius:14px;
+ background:linear-gradient(135deg,#3988ff,#20d4d2);
+ display:grid;place-items:center;font-size:25px;
+ box-shadow:0 5px 20px #20d4d244;
 }
-h1{font-size:21px;margin:0}
-.subtitle{color:var(--muted);font-size:12px;margin-top:5px}
-.lang{background:var(--panel2);color:white;border:1px solid #354565;padding:10px 15px;border-radius:12px}
+h1{font-size:18px;margin:0}
+.subtitle{font-size:10px;color:var(--muted);margin-top:4px}
+.lang{
+ background:var(--panel2);color:white;
+ border:1px solid #354565;padding:8px 12px;
+ border-radius:10px;font-weight:bold;
+}
+.stats{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:9px;flex-shrink:0;
+}
+.stat{
+ background:#172440;border:1px solid #293957;
+ border-radius:13px;padding:9px 13px;
+ display:flex;align-items:center;justify-content:space-between;
+}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{font-size:22px;color:var(--cyan)}
 .card{
-  background:linear-gradient(145deg,#182542,#121c33);
-  border:1px solid #293957;border-radius:20px;padding:18px;
-  margin-bottom:17px;box-shadow:0 10px 30px #0002;
+ background:linear-gradient(145deg,#182542,#121c33);
+ border:1px solid #293957;border-radius:17px;
+ padding:11px;flex-shrink:0;
 }
-.card-title{font-size:16px;font-weight:bold;margin-bottom:15px}
+.scan-card{padding:11px}
+.card-title{
+ font-size:13px;font-weight:bold;margin-bottom:9px;
+}
 .scan-area{
-  background:#080f20;border:1px dashed #42618b;border-radius:16px;
-  min-height:210px;display:flex;align-items:center;
-  justify-content:center;overflow:hidden;position:relative;
+ background:#080f20;border:1px solid #314968;
+ border-radius:13px;height:150px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;position:relative;
 }
-.scan-area video{width:100%;max-height:310px;object-fit:cover;display:none}
-.scan-placeholder{text-align:center;padding:25px}
-.scan-icon{font-size:53px;margin-bottom:12px}
+.scan-area video{
+ width:100%;height:100%;object-fit:cover;display:none;
+}
+.scan-placeholder{text-align:center;padding:10px}
+.scan-icon{font-size:39px;margin-bottom:5px}
+.scan-placeholder div:last-child{font-size:12px;color:var(--muted)}
 .scan-line{
-  position:absolute;left:8%;right:8%;height:2px;
-  background:#20d4d2;box-shadow:0 0 15px #20d4d2;
-  top:50%;display:none;animation:move 2s infinite alternate;
+ position:absolute;left:8%;right:8%;height:2px;
+ background:var(--cyan);box-shadow:0 0 15px var(--cyan);
+ top:50%;display:none;animation:move 1.5s infinite alternate;
+ pointer-events:none;
 }
 @keyframes move{from{top:25%}to{top:75%}}
+.detected{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin-top:8px;padding:8px 10px;
+ border-radius:10px;background:#0c1c30;
+ border:1px solid #284568;min-height:36px;
+}
+.detected small{color:var(--muted);font-size:10px}
+.detected strong{
+ color:var(--cyan);font-size:13px;
+ direction:ltr;overflow:hidden;text-overflow:ellipsis;
+}
+.status-dot{
+ width:8px;height:8px;border-radius:50%;
+ background:#65738b;flex-shrink:0;
+}
+.status-dot.ready{background:var(--green);box-shadow:0 0 10px var(--green)}
 .btn{
-  border:0;border-radius:13px;padding:14px 16px;font-weight:bold;
-  color:white;width:100%;background:linear-gradient(110deg,#3988ff,#2860db);
-  margin-top:12px;
+ border:0;border-radius:11px;padding:11px 13px;
+ font-weight:bold;color:white;width:100%;
+ background:linear-gradient(110deg,#3988ff,#2860db);
 }
 .btn.secondary{background:#263653}
 .btn.green{background:linear-gradient(110deg,#08a99e,#16c7ad)}
 .btn.red{background:#9f2944}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.field{margin-bottom:13px}
-.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
-.field input{
-  width:100%;padding:14px;border-radius:12px;
-  border:1px solid #354765;background:#0c162c;color:white;outline:none;
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.scan-buttons{display:flex;gap:8px;margin-top:8px}
+.scan-buttons .btn{flex:1}
+.capture-btn{
+ margin-top:8px;min-height:47px;font-size:15px;
+ background:linear-gradient(110deg,#08bba9,#16d3bb);
+ box-shadow:0 5px 18px #08bba933;
 }
-.field input:focus{border-color:var(--cyan)}
-.row{display:flex;gap:10px}
-.row>*{flex:1;min-width:0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:17px}
-.stat{background:#172440;border:1px solid #293957;border-radius:16px;padding:16px}
-.stat small{color:var(--muted)}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-.items{display:flex;flex-direction:column;gap:10px}
+.capture-btn:disabled{box-shadow:none}
+.camera-note{
+ color:var(--muted);font-size:10px;
+ line-height:1.5;margin:7px 2px 0;
+}
+.quantity-card{padding:10px 12px}
+.quantity-top{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin-bottom:8px;
+}
+.quantity-top .card-title{margin:0}
+.mode-buttons{display:flex;gap:5px}
+.mode-btn{
+ border:1px solid #354765;background:#202f4d;
+ color:#b8c5dc;padding:7px 10px;border-radius:9px;
+ font-size:10px;font-weight:bold;
+}
+.mode-btn.active{
+ background:#185a75;color:white;border-color:#20d4d2;
+}
+.quantity-control{
+ display:flex;align-items:center;gap:9px;
+}
+.qty-adjust{
+ width:39px;height:36px;border:0;border-radius:10px;
+ color:white;font-size:23px;font-weight:bold;
+ background:#293e60;flex-shrink:0;
+}
+.qty-adjust:disabled{opacity:.3}
+.selected-qty{
+ flex:1;text-align:center;font-size:22px;
+ font-weight:bold;color:var(--cyan);
+ background:#0c162c;border:1px solid #354765;
+ border-radius:10px;padding:5px;
+}
+.quantity-hint{
+ font-size:9px;color:var(--muted);
+ text-align:center;margin-top:5px;
+}
+.manual-row{display:flex;gap:7px;align-items:center}
+.manual-row input{
+ min-width:0;flex:1;width:100%;height:40px;
+ border-radius:10px;border:1px solid #354765;
+ background:#0c162c;color:white;padding:0 10px;
+ outline:none;font-size:13px;
+}
+.manual-row input:focus{border-color:var(--cyan)}
+.manual-row .btn{width:auto;height:40px;padding:0 14px;white-space:nowrap}
+.manual-title{
+ font-size:11px;color:var(--muted);margin-bottom:7px;
+}
+.list-card{
+ flex:1;min-height:70px;display:flex;
+ flex-direction:column;overflow:hidden;
+ padding:10px 11px;
+}
+.list-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-shrink:0;margin-bottom:8px;
+}
+.list-heading .card-title{margin:0}
+.list-badge{
+ background:#203858;color:var(--cyan);
+ border-radius:20px;padding:4px 9px;font-size:10px;
+}
+.items{
+ flex:1;min-height:0;overflow-y:auto;
+ display:flex;flex-direction:column;gap:6px;
+ overscroll-behavior:contain;
+}
+.items::-webkit-scrollbar{width:4px}
+.items::-webkit-scrollbar-thumb{background:#354765;border-radius:5px}
 .item{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:#0e1930;border:1px solid #293957;border-radius:13px;padding:13px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;background:#0e1930;border:1px solid #293957;
+ border-radius:11px;padding:8px 10px;flex-shrink:0;
 }
-.barcode{font-size:14px;font-weight:bold;word-break:break-all}
-.qty{color:var(--cyan);font-weight:bold;font-size:17px}
-.actions{display:flex;gap:6px}
-.small-btn{border:0;border-radius:9px;padding:9px;background:#293b5d;color:white}
+.item-info{flex:1;min-width:0}
+.barcode{
+ font-size:12px;font-weight:bold;word-break:break-all;
+ direction:ltr;text-align:right;
+}
+.qty-label{color:var(--cyan);font-weight:bold;font-size:11px;margin-top:4px}
+.item-actions{display:flex;align-items:center;gap:5px}
+.small-btn{
+ border:0;border-radius:8px;padding:7px 9px;
+ background:#293b5d;color:white;font-weight:bold;
+}
 .small-btn.delete{background:#702a40}
-.empty{text-align:center;color:var(--muted);padding:25px}
-.note{color:var(--muted);font-size:12px;line-height:1.7}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:12px}
+.list-footer{
+ display:flex;gap:7px;flex-shrink:0;margin-top:8px;
+}
+.list-footer .btn{font-size:11px;padding:10px 5px}
 .toast{
-  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-  background:#253957;color:white;border:1px solid #4c668c;
-  padding:12px 20px;border-radius:12px;display:none;
-  z-index:10;max-width:90%;text-align:center;
+ position:fixed;bottom:16px;left:50%;
+ transform:translateX(-50%);
+ background:#253957;color:white;
+ border:1px solid #4c668c;padding:11px 17px;
+ border-radius:12px;display:none;z-index:20;
+ max-width:90%;text-align:center;font-size:12px;
+ box-shadow:0 8px 25px #0007;
 }
 [dir="ltr"] .brand{direction:ltr}
-@media(max-width:420px){.container{padding:12px}h1{font-size:18px}}
+[dir="ltr"] .barcode{text-align:left}
+@media(max-height:700px){
+ .app{gap:6px;padding:7px 10px}
+ .scan-area{height:112px}
+ .card{padding:9px}
+ .stats .stat{padding:7px 10px}
+ .logo{width:38px;height:38px}
+ .capture-btn{min-height:40px}
+ .quantity-card{padding:8px 10px}
+ .qty-adjust{height:32px}
+}
+@media(max-width:360px){
+ h1{font-size:16px}
+ .mode-btn{padding:6px 7px;font-size:9px}
+ .manual-row .btn{padding:0 9px}
+}
 </style>
 </head>
 
 <body>
-<div class="container">
+<div class="app">
 
 <header>
-  <div class="brand">
-    <div class="logo">▥</div>
-    <div>
-      <h1 id="appTitle">ماسح الباركود</h1>
-      <div class="subtitle" id="appSubtitle">إدارة الباركود والكميات بسهولة</div>
-    </div>
+ <div class="brand">
+  <div class="logo">▥</div>
+  <div>
+   <h1 id="appTitle">ماسح الباركود</h1>
+   <div class="subtitle" id="appSubtitle">إدارة الباركود والكميات بسهولة</div>
   </div>
-  <button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>
+ </div>
+ <button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>
 </header>
 
 <div class="stats">
-  <div class="stat">
-    <small id="productsLabel">عدد الأصناف</small>
-    <strong id="productsCount">0</strong>
-  </div>
-  <div class="stat">
-    <small id="quantityLabel">إجمالي الكميات</small>
-    <strong id="quantityCount">0</strong>
-  </div>
+ <div class="stat">
+  <small id="productsLabel">عدد الأصناف</small>
+  <strong id="productsCount">0</strong>
+ </div>
+ <div class="stat">
+  <small id="quantityLabel">إجمالي الكميات</small>
+  <strong id="quantityCount">0</strong>
+ </div>
 </div>
 
-<section class="card">
-  <div class="card-title" id="scanTitle">📷 مسح الباركود بالكاميرا</div>
-  <div class="scan-area">
-    <div class="scan-placeholder" id="placeholder">
-      <div class="scan-icon">▥</div>
-      <div id="scanMessage">وجه الكاميرا نحو الباركود</div>
-    </div>
-    <video id="video" playsinline></video>
-    <div class="scan-line" id="scanLine"></div>
+<section class="card scan-card">
+ <div class="card-title" id="scanTitle">📷 مسح الباركود بالكاميرا</div>
+
+ <div class="scan-area">
+  <div class="scan-placeholder" id="placeholder">
+   <div class="scan-icon">▥</div>
+   <div id="scanMessage">وجه الكاميرا نحو الباركود</div>
   </div>
+  <video id="video" playsinline muted></video>
+  <div class="scan-line" id="scanLine"></div>
+ </div>
+
+ <div class="detected">
+  <div style="display:flex;align-items:center;gap:7px;min-width:0">
+   <span class="status-dot" id="statusDot"></span>
+   <small id="detectedLabel">الباركود المكتشف</small>
+  </div>
+  <strong id="detectedCode">---</strong>
+ </div>
+
+ <div class="scan-buttons">
   <button class="btn" id="startBtn" onclick="startScanner()">📷 تشغيل الكاميرا</button>
   <button class="btn secondary" id="stopBtn" onclick="stopScanner()" style="display:none">إيقاف الكاميرا</button>
-  <p class="note" id="cameraNote">
-    يحتاج تشغيل الكاميرا إلى السماح باستخدامها. يجب أن يدعم المتصفح قراءة الباركود.
-  </p>
+ </div>
+
+ <button class="btn capture-btn" id="captureBtn" onclick="captureBarcode()" disabled>
+  اضغط لإضافة الباركود
+ </button>
+
+ <p class="camera-note" id="cameraNote">
+  الكاميرا تتعرف على الباركود وتنتظر ضغطك لتسجيله.
+ </p>
+</section>
+
+<section class="card quantity-card">
+ <div class="quantity-top">
+  <div class="card-title" id="quantityTitle">⚙️ إعداد الكمية</div>
+  <div class="mode-buttons">
+   <button class="mode-btn active" id="singleMode" onclick="setMode('single')">قطعة واحدة</button>
+   <button class="mode-btn" id="bulkMode" onclick="setMode('bulk')">كمية محددة</button>
+  </div>
+ </div>
+
+ <div class="quantity-control">
+  <button class="qty-adjust" id="minusBtn" onclick="changeSelectedQty(-1)" disabled>−</button>
+  <div class="selected-qty" id="selectedQty">1</div>
+  <button class="qty-adjust" id="plusBtn" onclick="changeSelectedQty(1)" disabled>+</button>
+ </div>
+ <div class="quantity-hint" id="quantityHint">كل ضغطة تسجيل تضيف قطعة واحدة</div>
 </section>
 
 <section class="card">
-  <div class="card-title" id="manualTitle">✏️ إضافة باركود يدويًا</div>
-  <div class="field">
-    <label id="barcodeLabel">رقم الباركود</label>
-    <input id="barcodeInput" type="text" inputmode="numeric" placeholder="أدخل رقم الباركود" autocomplete="off">
-  </div>
-  <div class="field">
-    <label id="qtyLabel">الكمية</label>
-    <input id="qtyInput" type="number" min="1" step="1" value="1">
-  </div>
-  <button class="btn green" onclick="addManual()" id="addBtn">+ إضافة الصنف</button>
+ <div class="manual-title" id="manualTitle">✏️ إضافة باركود يدويًا</div>
+ <div class="manual-row">
+  <input id="barcodeInput" type="text" inputmode="numeric"
+   placeholder="أدخل رقم الباركود" autocomplete="off">
+  <button class="btn green" onclick="addManual()" id="addBtn">+ إضافة</button>
+ </div>
 </section>
 
-<section class="card">
+<section class="card list-card">
+ <div class="list-heading">
   <div class="card-title" id="listTitle">📦 قائمة الأصناف</div>
-  <div class="items" id="itemsList">
-    <div class="empty" id="emptyMessage">لا توجد أصناف حتى الآن</div>
-  </div>
-  <button class="btn green" onclick="exportExcel()" id="exportBtn">📊 تصدير Excel</button>
-  <button class="btn secondary" onclick="clearAll()" id="clearBtn">🗑️ مسح جميع الأصناف</button>
-  <p class="note" id="storageNote">يتم حفظ البيانات على هذا الجهاز تلقائيًا.</p>
+  <span class="list-badge" id="listBadge">0 صنف</span>
+ </div>
+
+ <div class="items" id="itemsList">
+  <div class="empty" id="emptyMessage">لا توجد أصناف حتى الآن</div>
+ </div>
+
+ <div class="list-footer">
+  <button class="btn green" onclick="exportExcel()" id="exportBtn">📊 Excel</button>
+  <button class="btn secondary" onclick="clearAll()" id="clearBtn">🗑️ مسح الكل</button>
+ </div>
 </section>
 
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -173,66 +360,111 @@ let records=[];
 let scanner=null;
 let stream=null;
 let scanActive=false;
-
-let lockedCode="";
-let lastSeenAt=0;
+let scanTimer=null;
 let scanningFrame=false;
 
+let readyCode="";
+let selectedQty=1;
+let quantityMode="single";
 let lang=localStorage.getItem("barcodeLang")||"ar";
 
 const translations={
 ar:{
- title:"ماسح الباركود",subtitle:"إدارة الباركود والكميات بسهولة",
- products:"عدد الأصناف",quantity:"إجمالي الكميات",
+ title:"ماسح الباركود",
+ subtitle:"إدارة الباركود والكميات بسهولة",
+ products:"عدد الأصناف",
+ quantity:"إجمالي الكميات",
  scan:"📷 مسح الباركود بالكاميرا",
  scanMessage:"وجه الكاميرا نحو الباركود",
- start:"📷 تشغيل الكاميرا",stop:"إيقاف الكاميرا",
- cameraNote:"يحتاج تشغيل الكاميرا إلى السماح باستخدامها. يجب أن يدعم المتصفح قراءة الباركود.",
- manual:"✏️ إضافة باركود يدويًا",barcode:"رقم الباركود",
- barcodePlaceholder:"أدخل رقم الباركود",qty:"الكمية",
- add:"+ إضافة الصنف",list:"📦 قائمة الأصناف",
- empty:"لا توجد أصناف حتى الآن",export:"📊 تصدير Excel",
- clear:"🗑️ مسح جميع الأصناف",
- storage:"يتم حفظ البيانات على هذا الجهاز تلقائيًا.",
- edit:"تعديل",delete:"حذف",confirm:"هل تريد مسح جميع الأصناف؟",
+ start:"📷 تشغيل الكاميرا",
+ stop:"إيقاف الكاميرا",
+ detected:"الباركود المكتشف",
+ waiting:"في انتظار الباركود",
+ ready:"تم التعرف على الباركود",
+ capture:"اضغط لإضافة الباركود",
+ cameraNote:"الكاميرا تتعرف على الباركود وتنتظر ضغطك لتسجيله.",
  cameraError:"تعذر تشغيل الكاميرا. تأكد من السماح باستخدامها.",
  unsupported:"المتصفح لا يدعم المسح التلقائي. يمكنك إدخال الباركود يدويًا.",
- invalid:"أدخل رقم باركود وكمية صحيحة.",
- added:"تمت إضافة الباركود بنجاح",
- deleted:"تم حذف الصنف",edited:"تم تحديث الكمية",
- noData:"لا توجد بيانات للتصدير",exported:"تم تجهيز ملف Excel",
- excelBarcode:"الباركود",excelQty:"الكمية"
+ quantityTitle:"⚙️ إعداد الكمية",
+ single:"قطعة واحدة",
+ bulk:"كمية محددة",
+ singleHint:"كل ضغطة تسجيل تضيف قطعة واحدة",
+ bulkHint:"كل ضغطة تسجيل تضيف الكمية المحددة",
+ manual:"✏️ إضافة باركود يدويًا",
+ barcodePlaceholder:"أدخل رقم الباركود",
+ add:"+ إضافة",
+ list:"📦 قائمة الأصناف",
+ empty:"لا توجد أصناف حتى الآن",
+ export:"📊 Excel",
+ clear:"🗑️ مسح الكل",
+ edit:"تعديل الكمية",
+ delete:"حذف",
+ confirm:"هل تريد مسح جميع الأصناف؟",
+ invalid:"أدخل باركود وكمية صحيحة.",
+ added:"تم تسجيل الباركود بنجاح",
+ deleted:"تم حذف الصنف",
+ edited:"تم تحديث الكمية",
+ noData:"لا توجد بيانات للتصدير",
+ exported:"تم تجهيز ملف Excel",
+ excelBarcode:"الباركود",
+ excelQty:"الكمية",
+ count:"صنف",
+ countPlural:"أصناف",
+ saved:"يتم حفظ البيانات على هذا الجهاز تلقائيًا."
 },
 en:{
- title:"Barcode Scanner",subtitle:"Manage barcodes and quantities easily",
- products:"Products",quantity:"Total Quantity",
+ title:"Barcode Scanner",
+ subtitle:"Manage barcodes and quantities easily",
+ products:"Products",
+ quantity:"Total Quantity",
  scan:"📷 Scan Barcode with Camera",
  scanMessage:"Point the camera at the barcode",
- start:"📷 Start Camera",stop:"Stop Camera",
- cameraNote:"Camera permission is required. Your browser must support barcode detection.",
- manual:"✏️ Add Barcode Manually",barcode:"Barcode Number",
- barcodePlaceholder:"Enter barcode",qty:"Quantity",
- add:"+ Add Product",list:"📦 Products List",
- empty:"No products yet",export:"📊 Export Excel",
- clear:"🗑️ Clear All Products",
- storage:"Your data is automatically saved on this device.",
- edit:"Edit",delete:"Delete",confirm:"Delete all products?",
+ start:"📷 Start Camera",
+ stop:"Stop Camera",
+ detected:"Detected Barcode",
+ waiting:"Waiting for barcode",
+ ready:"Barcode detected",
+ capture:"Press to Add Barcode",
+ cameraNote:"The camera detects the barcode and waits for your confirmation.",
  cameraError:"Could not start camera. Check camera permission.",
  unsupported:"Automatic scanning is not supported. Enter the barcode manually.",
+ quantityTitle:"⚙️ Quantity Settings",
+ single:"Single Item",
+ bulk:"Selected Quantity",
+ singleHint:"Each capture adds one item",
+ bulkHint:"Each capture adds the selected quantity",
+ manual:"✏️ Add Barcode Manually",
+ barcodePlaceholder:"Enter barcode",
+ add:"+ Add",
+ list:"📦 Products List",
+ empty:"No products yet",
+ export:"📊 Excel",
+ clear:"🗑️ Clear All",
+ edit:"Edit Quantity",
+ delete:"Delete",
+ confirm:"Delete all products?",
  invalid:"Enter a valid barcode and quantity.",
- added:"Barcode added successfully",
- deleted:"Product deleted",edited:"Quantity updated",
- noData:"No data to export",exported:"Excel file prepared",
- excelBarcode:"Barcode",excelQty:"Quantity"
+ added:"Barcode registered successfully",
+ deleted:"Product deleted",
+ edited:"Quantity updated",
+ noData:"No data to export",
+ exported:"Excel file prepared",
+ excelBarcode:"Barcode",
+ excelQty:"Quantity",
+ count:"item",
+ countPlural:"items",
+ saved:"Your data is automatically saved on this device."
 }
 };
 
 function t(key){return translations[lang][key]}
 
+let toastTimer=null;
 function notify(message){
  $("toast").textContent=message;
  $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",2500);
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").style.display="none",2300);
 }
 
 function toggleLanguage(){
@@ -240,51 +472,70 @@ function toggleLanguage(){
  localStorage.setItem("barcodeLang",lang);
  renderLanguage();
  render();
+ updateScannerDisplay();
 }
 
 function renderLanguage(){
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("langBtn").textContent=lang==="ar"?"EN":"AR";
- $("appTitle").textContent=t("title");
- $("appSubtitle").textContent=t("subtitle");
- $("productsLabel").textContent=t("products");
- $("quantityLabel").textContent=t("quantity");
- $("scanTitle").textContent=t("scan");
- $("scanMessage").textContent=t("scanMessage");
- $("startBtn").textContent=t("start");
- $("stopBtn").textContent=t("stop");
- $("cameraNote").textContent=t("cameraNote");
- $("manualTitle").textContent=t("manual");
- $("barcodeLabel").textContent=t("barcode");
+
+ const map={
+  appTitle:"title",appSubtitle:"subtitle",
+  productsLabel:"products",quantityLabel:"quantity",
+  scanTitle:"scan",scanMessage:"scanMessage",
+  startBtn:"start",stopBtn:"stop",
+  detectedLabel:"detected",
+  quantityTitle:"quantityTitle",
+  singleMode:"single",bulkMode:"bulk",
+  manualTitle:"manual",addBtn:"add",
+  listTitle:"list",emptyMessage:"empty",
+  exportBtn:"export",clearBtn:"clear",
+  cameraNote:"cameraNote"
+ };
+
+ Object.entries(map).forEach(([id,key])=>{
+  if($(id))$(id).textContent=t(key);
+ });
+
  $("barcodeInput").placeholder=t("barcodePlaceholder");
- $("qtyLabel").textContent=t("qty");
- $("addBtn").textContent=t("add");
- $("listTitle").textContent=t("list");
- $("exportBtn").textContent=t("export");
- $("clearBtn").textContent=t("clear");
- $("storageNote").textContent=t("storage");
+ updateQuantityDisplay();
+ updateScannerDisplay();
 }
 
 function loadData(){
  try{
-  records=JSON.parse(localStorage.getItem("barcodeRecords")||"[]");
-  if(!Array.isArray(records))records=[];
+  const saved=JSON.parse(localStorage.getItem("barcodeRecords")||"[]");
+  records=Array.isArray(saved)?saved.filter(r=>
+   r&&typeof r.code==="string"&&
+   Number.isSafeInteger(r.qty)&&r.qty>0
+  ):[];
  }catch(e){records=[]}
 }
 
 function saveData(){
- localStorage.setItem("barcodeRecords",JSON.stringify(records));
+ try{
+  localStorage.setItem("barcodeRecords",JSON.stringify(records));
+ }catch(e){
+  notify(lang==="ar"?"تعذر حفظ البيانات على الجهاز":"Could not save data");
+ }
 }
 
 function render(){
  $("productsCount").textContent=records.length;
  $("quantityCount").textContent=records.reduce((s,r)=>s+r.qty,0);
+
+ const countText=records.length===1?t("count"):t("countPlural");
+ $("listBadge").textContent=records.length+" "+countText;
+
  const list=$("itemsList");
  list.innerHTML="";
 
  if(!records.length){
-  list.innerHTML='<div class="empty">'+t("empty")+'</div>';
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=t("empty");
+  list.append(empty);
   return;
  }
 
@@ -293,17 +544,20 @@ function render(){
   row.className="item";
 
   const info=document.createElement("div");
-  info.style.flex="1";
+  info.className="item-info";
+
   const barcode=document.createElement("div");
   barcode.className="barcode";
   barcode.textContent=item.code;
+
   const qty=document.createElement("div");
-  qty.className="qty";
-  qty.textContent=t("qty")+": "+item.qty;
+  qty.className="qty-label";
+  qty.textContent=t("quantity")+": "+item.qty;
+
   info.append(barcode,qty);
 
   const actions=document.createElement("div");
-  actions.className="actions";
+  actions.className="item-actions";
 
   const edit=document.createElement("button");
   edit.className="small-btn";
@@ -323,16 +577,22 @@ function render(){
  });
 }
 
-function addBarcode(code,qty=1){
- code=String(code).trim();
+function addBarcode(code,qty=1,fromCamera=false){
+ code=String(code||"").trim();
  qty=Number(qty);
 
  if(!code||!Number.isSafeInteger(qty)||qty<1){
-  notify(t("invalid"));return;
+  notify(t("invalid"));
+  return false;
  }
 
  const existing=records.find(x=>x.code===code);
+
  if(existing){
+  if(!Number.isSafeInteger(existing.qty+qty)){
+   notify(t("invalid"));
+   return false;
+  }
   existing.qty+=qty;
  }else{
   records.push({code,qty});
@@ -340,46 +600,112 @@ function addBarcode(code,qty=1){
 
  saveData();
  render();
- $("barcodeInput").value="";
- $("qtyInput").value=1;
+
+ if(fromCamera){
+  vibrateOnScan();
+ }
+
  notify(t("added"));
+ return true;
 }
 
 function addManual(){
- addBarcode($("barcodeInput").value,$("qtyInput").value);
+ const code=$("barcodeInput").value;
+ const qty=quantityMode==="single"?1:selectedQty;
+
+ if(addBarcode(code,qty,false)){
+  $("barcodeInput").value="";
+  $("barcodeInput").focus();
+ }
 }
 
 function editItem(index){
- const value=prompt(t("qty"),records[index].qty);
+ const value=prompt(t("quantity"),records[index].qty);
  if(value===null)return;
+
  const qty=Number(value);
  if(!Number.isSafeInteger(qty)||qty<1){
-  notify(t("invalid"));return;
+  notify(t("invalid"));
+  return;
  }
+
  records[index].qty=qty;
- saveData();render();notify(t("edited"));
+ saveData();
+ render();
+ notify(t("edited"));
 }
 
 function deleteItem(index){
  records.splice(index,1);
- saveData();render();notify(t("deleted"));
+ saveData();
+ render();
+ notify(t("deleted"));
 }
 
 function clearAll(){
  if(!confirm(t("confirm")))return;
  records=[];
- saveData();render();
+ saveData();
+ render();
 }
 
 function vibrateOnScan(){
- if("vibrate" in navigator){
-  navigator.vibrate(120);
+ try{
+  if(navigator.vibrate)navigator.vibrate(120);
+ }catch(e){}
+}
+
+function setMode(mode){
+ quantityMode=mode;
+ if(mode==="single")selectedQty=1;
+
+ $("singleMode").classList.toggle("active",mode==="single");
+ $("bulkMode").classList.toggle("active",mode==="bulk");
+ updateQuantityDisplay();
+}
+
+function changeSelectedQty(amount){
+ if(quantityMode!=="bulk")return;
+
+ selectedQty=Math.max(1,Math.min(999999,selectedQty+amount));
+ updateQuantityDisplay();
+}
+
+function updateQuantityDisplay(){
+ $("selectedQty").textContent=selectedQty;
+ const single=quantityMode==="single";
+
+ $("singleMode").classList.toggle("active",single);
+ $("bulkMode").classList.toggle("active",!single);
+
+ $("plusBtn").disabled=single;
+ $("minusBtn").disabled=single||selectedQty<=1;
+
+ $("quantityHint").textContent=single?t("singleHint"):t("bulkHint");
+}
+
+function updateScannerDisplay(){
+ $("detectedCode").textContent=readyCode||"---";
+ $("statusDot").classList.toggle("ready",!!readyCode);
+
+ if(readyCode){
+  $("captureBtn").disabled=false;
+  $("captureBtn").textContent=t("capture");
+ }else{
+  $("captureBtn").disabled=true;
+  $("captureBtn").textContent=lang==="ar"?"في انتظار الباركود":"Waiting for barcode";
  }
 }
 
 async function startScanner(){
  if(!("BarcodeDetector" in window)){
-  notify(t("unsupported"));return;
+  notify(t("unsupported"));
+  return;
+ }
+
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  notify(t("cameraError"));
+  return;
  }
 
  try{
@@ -389,16 +715,19 @@ async function startScanner(){
   ];
 
   let supported=formats;
+
   if(BarcodeDetector.getSupportedFormats){
    const available=await BarcodeDetector.getSupportedFormats();
    supported=formats.filter(x=>available.includes(x));
   }
 
   if(!supported.length){
-   notify(t("unsupported"));return;
+   notify(t("unsupported"));
+   return;
   }
 
   scanner=new BarcodeDetector({formats:supported});
+
   stream=await navigator.mediaDevices.getUserMedia({
    video:{facingMode:{ideal:"environment"}},
    audio:false
@@ -414,9 +743,9 @@ async function startScanner(){
   $("startBtn").style.display="none";
   $("stopBtn").style.display="block";
 
-  lockedCode="";
-  lastSeenAt=0;
+  readyCode="";
   scanActive=true;
+  updateScannerDisplay();
   scanFrame();
 
  }catch(error){
@@ -427,46 +756,53 @@ async function startScanner(){
 
 async function scanFrame(){
  if(!scanActive||scanningFrame)return;
+
  scanningFrame=true;
 
- const video=$("video");
-
  try{
+  const video=$("video");
+
   if(video.readyState>=2){
    const codes=await scanner.detect(video);
-   const now=Date.now();
 
    if(codes.length){
-    const code=codes[0].rawValue;
+    const code=String(codes[0].rawValue||"").trim();
 
-    if(code){
-     lastSeenAt=now;
-
-     if(code!==lockedCode){
-      lockedCode=code;
-
-      vibrateOnScan();
-      addBarcode(code,1);
-     }
+    if(code&&code!==readyCode){
+     readyCode=code;
+     updateScannerDisplay();
     }
-   }else{
-    if(lockedCode && now-lastSeenAt>900){
-     lockedCode="";
-    }
+   }else if(readyCode){
+    readyCode="";
+    updateScannerDisplay();
    }
   }
- }catch(e){}
+ }catch(error){}
 
  scanningFrame=false;
 
  if(scanActive){
-  requestAnimationFrame(scanFrame);
+  scanTimer=setTimeout(scanFrame,140);
  }
+}
+
+function captureBarcode(){
+ if(!readyCode||!scanActive)return;
+
+ const code=readyCode;
+ const qty=quantityMode==="single"?1:selectedQty;
+
+ addBarcode(code,qty,true);
 }
 
 function stopScanner(){
  scanActive=false;
  scanningFrame=false;
+
+ if(scanTimer){
+  clearTimeout(scanTimer);
+  scanTimer=null;
+ }
 
  if(stream){
   stream.getTracks().forEach(track=>track.stop());
@@ -477,17 +813,28 @@ function stopScanner(){
  video.pause();
  video.srcObject=null;
  video.style.display="none";
+
  $("placeholder").style.display="block";
  $("scanLine").style.display="none";
  $("startBtn").style.display="block";
  $("stopBtn").style.display="none";
 
- lockedCode="";
- lastSeenAt=0;
+ readyCode="";
+ updateScannerDisplay();
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function exportExcel(){
- if(!records.length){notify(t("noData"));return}
+ if(!records.length){
+  notify(t("noData"));
+  return;
+ }
 
  const rows=records.map(r=>
   `<tr><td>${escapeHTML(r.code)}</td><td>${r.qty}</td></tr>`
@@ -511,15 +858,9 @@ function exportExcel(){
  document.body.appendChild(a);
  a.click();
  a.remove();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  notify(t("exported"));
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
 }
 
 $("barcodeInput").addEventListener("keydown",e=>{
