@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "barcode-scanner-v2";
+const CACHE_NAME = "barcode-scanner-v3";
 const CACHE_PREFIX = "barcode-scanner-";
 
 const FILES_TO_CACHE = [
@@ -10,24 +10,26 @@ const FILES_TO_CACHE = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(FILES_TO_CACHE);
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(FILES_TO_CACHE))
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith(CACHE_PREFIX) &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key =>
+              key.startsWith(CACHE_PREFIX) &&
+              key !== CACHE_NAME
+            )
+            .map(key => caches.delete(key))
+        )
       )
-    ).then(() => self.clients.claim())
+      .then(() => self.clients.claim())
   );
 });
 
@@ -38,7 +40,6 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // تحديث الصفحة من الإنترنت أولاً
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
@@ -46,9 +47,8 @@ self.addEventListener("fetch", event => {
           if (response.ok) {
             const copy = response.clone();
 
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(event.request, copy);
-            });
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(event.request, copy));
           }
 
           return response;
@@ -64,24 +64,24 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // باقي الملفات: الكاش أولاً مع الحفاظ على العمل بدون إنترنت
   event.respondWith(
     caches.match(event.request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(event.request)
+      const networkRequest = fetch(event.request)
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
 
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(event.request, copy);
-            });
+            caches.open(CACHE_NAME)
+              .then(cache => cache.put(event.request, copy));
           }
 
           return response;
-        })
-        .catch(() => caches.match("./index.html"));
+        });
+
+      return networkRequest
+        .catch(() => {
+          return cached || caches.match("./index.html");
+        });
     })
   );
 });
