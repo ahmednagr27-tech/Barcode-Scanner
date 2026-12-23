@@ -52,11 +52,13 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .manual-row input:focus,.search-box:focus{border-color:var(--cyan)}
 .manual-row .btn{width:auto;height:39px;padding:0 15px;white-space:nowrap}
 .manual-title{font-size:11px;color:var(--muted);margin-bottom:6px}
-.list-card{min-height:300px;display:flex;flex-direction:column;overflow:hidden;padding:11px;flex:1}
+
+/* تعديل التمرير: القائمة أصبحت تتمدد مع الصفحة بدل التمرير الداخلي */
+.list-card{min-height:300px;display:flex;flex-direction:column;overflow:visible;padding:11px;flex:0 0 auto}
 .list-heading{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;margin-bottom:8px}
 .list-heading .card-title{margin:0}.list-badge{background:#203858;color:var(--cyan);border-radius:20px;padding:5px 10px;font-size:10px}
 .search-wrap{flex-shrink:0;margin-bottom:8px}.search-box{height:38px}
-.items{min-height:190px;max-height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;overscroll-behavior:contain;padding:1px}
+.items{min-height:190px;max-height:none;overflow:visible;display:flex;flex-direction:column;gap:7px;overscroll-behavior:auto;padding:1px}
 .items::-webkit-scrollbar{width:5px}.items::-webkit-scrollbar-thumb{background:#456080;border-radius:5px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0e1d34;border:1px solid #2b4567;border-radius:11px;padding:9px;flex-shrink:0}
 .item-info{flex:1;min-width:0}.barcode{font-size:13px;font-weight:bold;word-break:break-all;direction:ltr;text-align:right;color:#f3f6ff}
