@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -101,7 +100,8 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .dialog-save{background:linear-gradient(110deg,#08a99e,#16c7ad)}
 .catalog-box{max-height:90dvh;overflow:auto}
 .catalog-count{background:#0b1b31;border:1px solid #355477;border-radius:10px;padding:10px;text-align:center;color:var(--cyan);font-size:13px;margin:12px 0}
-.catalog-actions{display:grid;gap:8px}
+.catalog-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.catalog-actions .wide{grid-column:1/-1}
 .catalog-file{display:none}
 .catalog-help{font-size:11px;line-height:1.7;color:var(--muted);text-align:center;margin:10px 0}
 .catalog-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -216,8 +216,9 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
   <div class="catalog-help" id="catalogHelp">اختر ملف Excel يحتوي على عمود للكود وعمود لاسم الصنف. ترتيب الأعمدة غير مهم.</div>
   <div class="catalog-actions">
    <button class="btn green" id="chooseCatalogBtn" onclick="$('catalogFile').click()">📥 اختيار ملف Excel</button>
-   <button class="btn secondary" id="closeCatalogBtn" onclick="closeDialog('catalogDialog')">إغلاق</button>
-   <button class="btn red" id="deleteCatalogBtn" onclick="deleteCatalog()">حذف قاعدة الأصناف</button>
+   <button class="btn" id="exportCatalogBtn" onclick="exportCatalogExcel()">📤 تصدير قاعدة البيانات</button>
+   <button class="btn secondary wide" id="closeCatalogBtn" onclick="closeDialog('catalogDialog')">إغلاق</button>
+   <button class="btn red wide" id="deleteCatalogBtn" onclick="deleteCatalog()">حذف قاعدة الأصناف</button>
   </div>
   <input class="catalog-file" id="catalogFile" type="file" accept=".xlsx,.xls,.csv">
  </div>
@@ -299,7 +300,9 @@ ar:{
  dbMessage:"قاعدة مستقلة لأسماء الأصناف وأكوادها، محفوظة على هذا الجهاز.",
  dbCount:"صنف محفوظ",dbMerge:"إضافة وتحديث",dbReplace:"استبدال بالكامل",
  dbHelp:"اختر ملف Excel يحتوي على عمود للكود وعمود لاسم الصنف. ترتيب الأعمدة غير مهم.",
- dbChoose:"📥 اختيار ملف Excel",dbClose:"إغلاق",dbDelete:"حذف قاعدة الأصناف",
+ dbChoose:"📥 اختيار ملف Excel",dbExport:"📤 تصدير قاعدة البيانات",
+ dbExported:"تم تصدير قاعدة الأصناف بنجاح",
+ dbClose:"إغلاق",dbDelete:"حذف قاعدة الأصناف",
  dbEmpty:"قاعدة الأصناف فارغة",dbImported:"تم استيراد وتحديث الأصناف بنجاح",
  dbReplaced:"تم استبدال قاعدة الأصناف بنجاح",dbDeleted:"تم حذف قاعدة الأصناف",
  dbConfirmDelete:"هل تريد حذف قاعدة الأصناف بالكامل؟",
@@ -341,7 +344,9 @@ en:{
  dbMessage:"A separate product-name and barcode database saved on this device.",
  dbCount:"products saved",dbMerge:"Add & Update",dbReplace:"Replace All",
  dbHelp:"Choose an Excel file with a barcode column and a product-name column. Column order does not matter.",
- dbChoose:"📥 Choose Excel File",dbClose:"Close",dbDelete:"Delete Database",
+ dbChoose:"📥 Choose Excel File",dbExport:"📤 Export Product Database",
+ dbExported:"Product database exported successfully",
+ dbClose:"Close",dbDelete:"Delete Database",
  dbEmpty:"Product database is empty",dbImported:"Products imported and updated successfully",
  dbReplaced:"Product database replaced successfully",dbDeleted:"Product database deleted",
  dbConfirmDelete:"Delete the entire product database?",
@@ -547,6 +552,46 @@ $("catalogFile").addEventListener("change",event=>{
  if(file)importCatalogFile(file);
 });
 
+/* تصدير قاعدة الأصناف فقط */
+function exportCatalogExcel(){
+ if(!productDatabase.size){
+  notify(t("dbEmpty"));
+  return;
+ }
+ if(typeof XLSX==="undefined"){
+  notify(t("dbNoLibrary"));
+  return;
+ }
+
+ try{
+  const rows=[
+   [t("excelBarcode"),t("excelName")],
+   ...Array.from(productDatabase,([code,name])=>[String(code),String(name)])
+  ];
+
+  const worksheet=XLSX.utils.aoa_to_sheet(rows);
+  worksheet["!cols"]=[{wch:25},{wch:40}];
+
+  const range=XLSX.utils.decode_range(worksheet["!ref"]);
+  for(let r=1;r<=range.e.r;r++){
+   const cell=worksheet[XLSX.utils.encode_cell({r,c:0})];
+   if(cell){
+    cell.t="s";
+    cell.z="@";
+   }
+  }
+
+  const workbook=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook,worksheet,"Product Database");
+  XLSX.writeFile(workbook,"Shelf-Prices-Database.xlsx");
+
+  notify(t("dbExported"));
+ }catch(error){
+  console.error(error);
+  notify(t("dbBadFile"));
+ }
+}
+
 function toggleLanguage(){
  lang=lang==="ar"?"en":"ar";localStorage.setItem("barcodeLang",lang);
  renderLanguage();render();updateScannerDisplay();
@@ -560,6 +605,7 @@ function updateCatalogLanguage(){
  $("mergeModeBtn").textContent=t("dbMerge");
  $("replaceModeBtn").textContent=t("dbReplace");
  $("chooseCatalogBtn").textContent=t("dbChoose");
+ $("exportCatalogBtn").textContent=t("dbExport");
  $("closeCatalogBtn").textContent=t("dbClose");
  $("deleteCatalogBtn").textContent=t("dbDelete");
  updateCatalogCount();setCatalogMode(catalogMode);
