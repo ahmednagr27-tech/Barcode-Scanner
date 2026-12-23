@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,6 +8,7 @@
 <link rel="manifest" href="./manifest.json">
 <title>Shelf Prices</title>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#081326;--panel:#142440;--panel2:#1c3153;--blue:#3988ff;--cyan:#20d4d2;--text:#f3f6ff;--muted:#9baac5;--red:#ff5570;--green:#13c9a5}
@@ -52,16 +54,17 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .manual-row input:focus,.search-box:focus{border-color:var(--cyan)}
 .manual-row .btn{width:auto;height:39px;padding:0 15px;white-space:nowrap}
 .manual-title{font-size:11px;color:var(--muted);margin-bottom:6px}
-
-/* تعديل التمرير: القائمة أصبحت تتمدد مع الصفحة بدل التمرير الداخلي */
 .list-card{min-height:300px;display:flex;flex-direction:column;overflow:visible;padding:11px;flex:0 0 auto}
-.list-heading{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;margin-bottom:8px}
-.list-heading .card-title{margin:0}.list-badge{background:#203858;color:var(--cyan);border-radius:20px;padding:5px 10px;font-size:10px}
+.list-heading{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;margin-bottom:8px;gap:7px}
+.list-heading .card-title{margin:0}
+.list-badge{background:#203858;color:var(--cyan);border-radius:20px;padding:5px 10px;font-size:10px;white-space:nowrap}
+.db-open-btn{border:1px solid #3b6882;background:#123e55;color:#baf8f0;border-radius:9px;padding:6px 8px;font-size:10px;font-weight:bold;white-space:nowrap}
 .search-wrap{flex-shrink:0;margin-bottom:8px}.search-box{height:38px}
 .items{min-height:190px;max-height:none;overflow:visible;display:flex;flex-direction:column;gap:7px;overscroll-behavior:auto;padding:1px}
 .items::-webkit-scrollbar{width:5px}.items::-webkit-scrollbar-thumb{background:#456080;border-radius:5px}
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0e1d34;border:1px solid #2b4567;border-radius:11px;padding:9px;flex-shrink:0}
 .item-info{flex:1;min-width:0}.barcode{font-size:13px;font-weight:bold;word-break:break-all;direction:ltr;text-align:right;color:#f3f6ff}
+.product-name{font-size:11px;color:#9fc9ff;margin-top:4px;overflow-wrap:anywhere}
 .qty-label{color:var(--cyan);font-weight:bold;font-size:11px;margin-top:4px}
 .item-actions{display:flex;align-items:center;gap:6px}
 .small-btn{border:0;border-radius:8px;padding:8px 10px;background:#293f61;color:white;font-weight:bold}
@@ -72,9 +75,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .list-footer .btn{font-size:12px;padding:11px 5px}
 .bottom-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px;background:#10213c;border:1px solid #2b4569;border-radius:14px;flex-shrink:0}
 .bottom-actions .btn{min-height:43px;padding:7px 3px;font-size:10px;display:flex;align-items:center;justify-content:center;gap:3px}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#253957;color:white;border:1px solid #4c668c;padding:11px 17px;border-radius:12px;display:none;z-index:50;max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007}
-
-/* نافذة الباركود التقليدي */
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#253957;color:white;border:1px solid #4c668c;padding:11px 17px;border-radius:12px;display:none;z-index:70;max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007}
 .qr-modal,.dialog-overlay{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:20px;background:#020914d9}
 .qr-modal.show,.dialog-overlay.show{display:flex}
 .qr-box{width:100%;max-width:350px;background:linear-gradient(145deg,#1b3152,#10213c);border:1px solid #426187;border-radius:20px;padding:18px 16px 16px;text-align:center;box-shadow:0 15px 50px #0009;animation:qrAppear .18s ease-out}
@@ -87,7 +88,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .qr-number{direction:ltr;word-break:break-all;color:#fff;font-size:15px;font-weight:bold;padding:9px 8px;background:#0b1b31;border:1px solid #355477;border-radius:9px;margin-bottom:13px}
 .qr-close{width:100%;border:0;border-radius:11px;padding:11px;color:#fff;font-weight:bold;background:linear-gradient(110deg,#344967,#263957)}
 .dialog-overlay{z-index:40;backdrop-filter:blur(4px)}
-.dialog-box{width:100%;max-width:340px;background:linear-gradient(145deg,#1b3152,#10213c);border:1px solid #426187;border-radius:19px;padding:20px 17px 17px;box-shadow:0 15px 50px #000a;animation:qrAppear .18s ease-out}
+.dialog-box{width:100%;max-width:360px;background:linear-gradient(145deg,#1b3152,#10213c);border:1px solid #426187;border-radius:19px;padding:20px 17px 17px;box-shadow:0 15px 50px #000a;animation:qrAppear .18s ease-out}
 .dialog-icon{width:48px;height:48px;margin:0 auto 12px;border-radius:15px;display:grid;place-items:center;font-size:23px;background:#263f61;color:var(--cyan)}
 .dialog-icon.warning{background:#642b40;color:#ff8da0}
 .dialog-title{text-align:center;font-size:16px;font-weight:bold;margin-bottom:8px}
@@ -98,6 +99,14 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .dialog-actions button{min-height:43px;border:0;border-radius:10px;color:white;font-weight:bold}
 .dialog-cancel{background:#344967}.dialog-confirm{background:linear-gradient(110deg,#a52c49,#78213a)}
 .dialog-save{background:linear-gradient(110deg,#08a99e,#16c7ad)}
+.catalog-box{max-height:90dvh;overflow:auto}
+.catalog-count{background:#0b1b31;border:1px solid #355477;border-radius:10px;padding:10px;text-align:center;color:var(--cyan);font-size:13px;margin:12px 0}
+.catalog-actions{display:grid;gap:8px}
+.catalog-file{display:none}
+.catalog-help{font-size:11px;line-height:1.7;color:var(--muted);text-align:center;margin:10px 0}
+.catalog-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.catalog-mode button{border:1px solid #3b5274;background:#203653;color:#fff;border-radius:9px;padding:9px 5px;font-size:11px}
+.catalog-mode button.active{background:#12617b;border-color:var(--cyan)}
 [dir="ltr"] .brand{direction:ltr}[dir="ltr"] .barcode{text-align:left}
 @media(max-height:700px){
  .app{gap:7px;padding:7px 10px 12px}.scan-area{height:185px}.card{padding:9px}
@@ -110,6 +119,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  .manual-row .btn{padding:0 10px}.bottom-actions{gap:5px;padding:7px}
  .bottom-actions .btn{font-size:9px}.scan-area{height:190px}
  .item-actions{gap:4px}.small-btn{padding:8px}.small-btn.qr-btn{min-width:34px;padding:8px 5px}
+ .db-open-btn{font-size:9px;padding:6px}
 }
 </style>
 </head>
@@ -161,8 +171,14 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  </div>
 </section>
 <section class="card list-card">
- <div class="list-heading"><div class="card-title" id="listTitle">📦 سجل الأكواد</div><span class="list-badge" id="listBadge">0 صنف</span></div>
- <div class="search-wrap"><input class="search-box" id="searchInput" type="search" placeholder="🔎 ابحث عن باركود داخل القائمة..." autocomplete="off"></div>
+ <div class="list-heading">
+  <div class="card-title" id="listTitle">📦 سجل الأكواد</div>
+  <div style="display:flex;align-items:center;gap:6px">
+   <button class="db-open-btn" id="dbOpenBtn" onclick="openCatalog()">📚 قاعدة الأصناف</button>
+   <span class="list-badge" id="listBadge">0 صنف</span>
+  </div>
+ </div>
+ <div class="search-wrap"><input class="search-box" id="searchInput" type="search" placeholder="🔎 ابحث عن باركود أو اسم صنف..." autocomplete="off"></div>
  <div class="items" id="itemsList"><div class="empty" id="emptyMessage">لا توجد أصناف حتى الآن</div></div>
  <div class="list-footer">
   <button class="btn green" onclick="exportExcel()" id="exportBtn">📊 تصدير Excel</button>
@@ -177,7 +193,6 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 </div>
 </div>
 
-<!-- نافذة الباركود التقليدي -->
 <div class="qr-modal" id="qrModal" onclick="closeQrOnBackdrop(event)">
  <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
   <div class="qr-heading" id="qrTitle">الباركود التقليدي</div>
@@ -185,6 +200,26 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
   <div class="qr-paper"><div id="qrCode"></div></div>
   <div class="qr-number" id="qrNumber"></div>
   <button class="qr-close" onclick="closeQr()" id="qrClose">إغلاق</button>
+ </div>
+</div>
+
+<div class="dialog-overlay" id="catalogDialog" onclick="dialogBackdrop(event,'catalogDialog')">
+ <div class="dialog-box catalog-box" role="dialog" aria-modal="true">
+  <div class="dialog-icon">📚</div>
+  <div class="dialog-title" id="catalogTitle">قاعدة الأصناف</div>
+  <div class="dialog-message" id="catalogMessage">قاعدة مستقلة لأسماء الأصناف وأكوادها، محفوظة على هذا الجهاز.</div>
+  <div class="catalog-count" id="catalogCount">0 صنف محفوظ</div>
+  <div class="catalog-mode">
+   <button id="mergeModeBtn" class="active" onclick="setCatalogMode('merge')">إضافة وتحديث</button>
+   <button id="replaceModeBtn" onclick="setCatalogMode('replace')">استبدال بالكامل</button>
+  </div>
+  <div class="catalog-help" id="catalogHelp">اختر ملف Excel يحتوي على عمود للكود وعمود لاسم الصنف. ترتيب الأعمدة غير مهم.</div>
+  <div class="catalog-actions">
+   <button class="btn green" id="chooseCatalogBtn" onclick="$('catalogFile').click()">📥 اختيار ملف Excel</button>
+   <button class="btn secondary" id="closeCatalogBtn" onclick="closeDialog('catalogDialog')">إغلاق</button>
+   <button class="btn red" id="deleteCatalogBtn" onclick="deleteCatalog()">حذف قاعدة الأصناف</button>
+  </div>
+  <input class="catalog-file" id="catalogFile" type="file" accept=".xlsx,.xls,.csv">
  </div>
 </div>
 
@@ -224,6 +259,15 @@ let selectedQty=1,quantityMode="single";
 let lang=localStorage.getItem("barcodeLang")||"ar";
 let editingIndex=null,toastTimer=null;
 
+/* قاعدة الأصناف المستقلة */
+const PRODUCT_DB_NAME="ShelfPricesProductsDB";
+const PRODUCT_STORE="products";
+const PRODUCT_DB_VERSION=1;
+const PRODUCT_FALLBACK_KEY="shelfPricesProductDatabase";
+let productDB=null;
+let productDatabase=new Map();
+let catalogMode="merge";
+
 const translations={
 ar:{
  title:"ماسح الباركود",subtitle:"إدارة الباركود والكميات بسهولة",
@@ -238,21 +282,38 @@ ar:{
  singleHint:"كل قراءة تضيف قطعة واحدة",bulkHint:"كل قراءة تضيف الكمية المحددة",
  manual:"✏️ إضافة باركود يدويًا",barcodePlaceholder:"أدخل رقم الباركود",add:"+ إضافة",
  list:"📦 سجل الأكواد",empty:"لا توجد أصناف حتى الآن",noSearch:"لا توجد نتائج مطابقة للبحث",
- searchPlaceholder:"🔎 ابحث عن باركود داخل القائمة...",
+ searchPlaceholder:"🔎 ابحث عن باركود أو اسم صنف...",
  export:"📊 تصدير Excel",clear:"🗑️ مسح الكل",
  edit:"تعديل الكمية",delete:"حذف",invalid:"أدخل باركود وكمية صحيحة.",
  added:"تم تسجيل الباركود بنجاح",deleted:"تم حذف الصنف",edited:"تم تحديث الكمية",
  noData:"لا توجد بيانات للتصدير",exported:"تم تجهيز ملف Excel",
- excelBarcode:"الباركود",excelQty:"الكمية",count:"صنف",countPlural:"أصناف",
+ excelBarcode:"الباركود",excelQty:"الكمية",excelName:"اسم الصنف",
+ count:"صنف",countPlural:"أصناف",
  barcodeTitle:"الباركود التقليدي",barcodeDescription:"امسح الخطوط باستخدام جهاز قراءة الباركود",
  barcodeClose:"إغلاق",barcodeError:"تعذر إنشاء الباركود. تحقق من الرقم أو اتصال الإنترنت.",
  clearTitle:"تأكيد مسح البيانات",
  clearMessage:"هل أنت متأكد من مسح جميع الأصناف؟ لا يمكن التراجع عن هذه العملية.",
  cancel:"إلغاء",clearConfirm:"امسح الكل",
- editTitle:"تعديل الكمية",editMessage:"أدخل الكمية الجديدة للصنف.",save:"حفظ التعديل"
+ editTitle:"تعديل الكمية",editMessage:"أدخل الكمية الجديدة للصنف.",save:"حفظ التعديل",
+ dbButton:"📚 قاعدة الأصناف",dbTitle:"قاعدة الأصناف",
+ dbMessage:"قاعدة مستقلة لأسماء الأصناف وأكوادها، محفوظة على هذا الجهاز.",
+ dbCount:"صنف محفوظ",dbMerge:"إضافة وتحديث",dbReplace:"استبدال بالكامل",
+ dbHelp:"اختر ملف Excel يحتوي على عمود للكود وعمود لاسم الصنف. ترتيب الأعمدة غير مهم.",
+ dbChoose:"📥 اختيار ملف Excel",dbClose:"إغلاق",dbDelete:"حذف قاعدة الأصناف",
+ dbEmpty:"قاعدة الأصناف فارغة",dbImported:"تم استيراد وتحديث الأصناف بنجاح",
+ dbReplaced:"تم استبدال قاعدة الأصناف بنجاح",dbDeleted:"تم حذف قاعدة الأصناف",
+ dbConfirmDelete:"هل تريد حذف قاعدة الأصناف بالكامل؟",
+ dbNoLibrary:"تعذر تحميل مكتبة Excel. تحقق من اتصال الإنترنت ثم أعد المحاولة.",
+ dbBadFile:"تعذر قراءة الملف. تأكد أنه ملف Excel صالح ويحتوي على عمودين.",
+ dbNoRows:"لم يتم العثور على بيانات صالحة. تأكد من وجود الباركود واسم الصنف.",
+ dbNoColumns:"لم نتمكن من تحديد عمود الباركود وعمود اسم الصنف.",
+ dbSaved:"تم حفظ قاعدة الأصناف",dbStorageError:"تعذر حفظ القاعدة. مساحة التخزين قد تكون غير كافية.",
+ dbModeMerge:"سيتم إضافة الأصناف الجديدة وتحديث الأسماء الموجودة دون حذف بقية القاعدة.",
+ dbModeReplace:"سيتم حذف القاعدة القديمة واستبدالها بمحتويات الملف الجديد.",
+ unknownName:""
 },
 en:{
- title:"Barcode Scanner",subtitle:"Manage barcodes and quantities easily",
+ title:"Shelf Prices",subtitle:"Manage barcodes and quantities easily",
  products:"Products",quantity:"Total Quantity",
  scan:"📷 Scan Barcode with Camera",scanMessage:"Point the camera at the barcode",
  start:"📷 Start",stop:"⏹ Stop",detected:"Last recognized barcode",
@@ -264,31 +325,244 @@ en:{
  singleHint:"Each successful read adds one item",bulkHint:"Each successful read adds the selected quantity",
  manual:"✏️ Add Barcode Manually",barcodePlaceholder:"Enter barcode",add:"+ Add",
  list:"📦 Barcode Records",empty:"No products yet",noSearch:"No matching results",
- searchPlaceholder:"🔎 Search barcodes in the list...",
+ searchPlaceholder:"🔎 Search barcode or product name...",
  export:"📊 Export Excel",clear:"🗑️ Clear All",edit:"Edit Quantity",delete:"Delete",
  invalid:"Enter a valid barcode and quantity.",added:"Barcode registered successfully",
  deleted:"Product deleted",edited:"Quantity updated",noData:"No data to export",
  exported:"Excel file prepared",excelBarcode:"Barcode",excelQty:"Quantity",
- count:"item",countPlural:"items",
+ excelName:"Product Name",count:"item",countPlural:"items",
  barcodeTitle:"Traditional Barcode",barcodeDescription:"Scan the bars using a barcode reader",
  barcodeClose:"Close",barcodeError:"Could not create barcode. Check the number or internet connection.",
  clearTitle:"Confirm data deletion",
  clearMessage:"Are you sure you want to delete all products? This cannot be undone.",
  cancel:"Cancel",clearConfirm:"Clear All",editTitle:"Edit Quantity",
- editMessage:"Enter the new quantity for this item.",save:"Save Changes"
+ editMessage:"Enter the new quantity for this item.",save:"Save Changes",
+ dbButton:"📚 Product Database",dbTitle:"Product Database",
+ dbMessage:"A separate product-name and barcode database saved on this device.",
+ dbCount:"products saved",dbMerge:"Add & Update",dbReplace:"Replace All",
+ dbHelp:"Choose an Excel file with a barcode column and a product-name column. Column order does not matter.",
+ dbChoose:"📥 Choose Excel File",dbClose:"Close",dbDelete:"Delete Database",
+ dbEmpty:"Product database is empty",dbImported:"Products imported and updated successfully",
+ dbReplaced:"Product database replaced successfully",dbDeleted:"Product database deleted",
+ dbConfirmDelete:"Delete the entire product database?",
+ dbNoLibrary:"Excel library could not load. Check your internet connection and try again.",
+ dbBadFile:"Could not read the file. Make sure it is a valid Excel file with two columns.",
+ dbNoRows:"No valid data found. Check barcode and product-name columns.",
+ dbNoColumns:"Could not identify the barcode and product-name columns.",
+ dbSaved:"Product database saved",dbStorageError:"Could not save the database. Storage may be full.",
+ dbModeMerge:"New products will be added and existing names updated without deleting other products.",
+ dbModeReplace:"The old database will be deleted and replaced with the new file.",
+ unknownName:""
 }
 };
 
 function t(key){return translations[lang][key]}
 function notify(message){
  $("toast").textContent=message;$("toast").style.display="block";
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2100);
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2300);
 }
+
+/* فتح قاعدة البيانات */
+function openProductDB(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){resolve(null);return}
+  const request=indexedDB.open(PRODUCT_DB_NAME,PRODUCT_DB_VERSION);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains(PRODUCT_STORE))
+    db.createObjectStore(PRODUCT_STORE,{keyPath:"code"});
+  };
+  request.onsuccess=()=>{productDB=request.result;resolve(productDB)};
+  request.onerror=()=>reject(request.error);
+ });
+}
+function fallbackLoad(){
+ try{
+  const data=JSON.parse(localStorage.getItem(PRODUCT_FALLBACK_KEY)||"[]");
+  productDatabase=new Map(Array.isArray(data)?data.filter(x=>x&&x.code&&x.name).map(x=>[String(x.code),String(x.name)]):[]);
+ }catch(e){productDatabase=new Map()}
+}
+function fallbackSave(){
+ try{
+  localStorage.setItem(PRODUCT_FALLBACK_KEY,JSON.stringify([...productDatabase].map(([code,name])=>({code,name}))));
+  return true;
+ }catch(e){return false}
+}
+async function loadProductDatabase(){
+ try{
+  const db=await openProductDB();
+  if(!db){fallbackLoad();return}
+  const rows=await new Promise((resolve,reject)=>{
+   const request=db.transaction(PRODUCT_STORE,"readonly").objectStore(PRODUCT_STORE).getAll();
+   request.onsuccess=()=>resolve(request.result||[]);
+   request.onerror=()=>reject(request.error);
+  });
+  productDatabase=new Map(rows.map(x=>[String(x.code),String(x.name)]));
+ }catch(error){
+  fallbackLoad();
+ }
+}
+function saveProductEntries(entries,mode){
+ return new Promise((resolve,reject)=>{
+  if(!productDB){
+   const next=mode==="replace"?new Map():new Map(productDatabase);
+   entries.forEach(x=>next.set(x.code,x.name));
+   const old=productDatabase;productDatabase=next;
+   if(fallbackSave())resolve();else{productDatabase=old;reject(new Error("storage"))}
+   return;
+  }
+  let transaction;
+  try{
+   transaction=productDB.transaction(PRODUCT_STORE,"readwrite");
+   const store=transaction.objectStore(PRODUCT_STORE);
+   if(mode==="replace")store.clear();
+   entries.forEach(x=>store.put({code:x.code,name:x.name}));
+  }catch(error){reject(error);return}
+  transaction.oncomplete=()=>{
+   if(mode==="replace")productDatabase.clear();
+   entries.forEach(x=>productDatabase.set(x.code,x.name));
+   resolve();
+  };
+  transaction.onerror=()=>reject(transaction.error);
+  transaction.onabort=()=>reject(transaction.error||new Error("storage"));
+ });
+}
+function clearProductDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!productDB){
+   const old=productDatabase;productDatabase=new Map();
+   if(fallbackSave())resolve();else{productDatabase=old;reject(new Error("storage"))}
+   return;
+  }
+  const transaction=productDB.transaction(PRODUCT_STORE,"readwrite");
+  transaction.objectStore(PRODUCT_STORE).clear();
+  transaction.oncomplete=()=>{productDatabase.clear();resolve()};
+  transaction.onerror=()=>reject(transaction.error);
+ });
+}
+function updateCatalogCount(){
+ $("catalogCount").textContent=productDatabase.size+" "+t("dbCount");
+}
+function openCatalog(){
+ updateCatalogCount();setCatalogMode(catalogMode);openDialog("catalogDialog");
+}
+function setCatalogMode(mode){
+ catalogMode=mode;
+ $("mergeModeBtn").classList.toggle("active",mode==="merge");
+ $("replaceModeBtn").classList.toggle("active",mode==="replace");
+ $("catalogHelp").textContent=mode==="merge"?t("dbModeMerge")+" "+t("dbHelp"):t("dbModeReplace")+" "+t("dbHelp");
+}
+async function deleteCatalog(){
+ if(!productDatabase.size){notify(t("dbEmpty"));return}
+ if(!confirm(t("dbConfirmDelete")))return;
+ try{
+  await clearProductDatabase();updateCatalogCount();render();notify(t("dbDeleted"));
+ }catch(e){notify(t("dbStorageError"))}
+}
+function normalizeHeader(value){
+ return String(value||"").toLowerCase().replace(/[\s_\-./\\]+/g,"").replace(/[أإآ]/g,"ا").replace(/[ىي]/g,"ي").replace(/ة/g,"ه").replace(/[ًٌٍَُِّْـ]/g,"").trim();
+}
+function headerType(value){
+ const h=normalizeHeader(value);
+ const barcodeWords=["barcode","barcodes","ean","upc","sku","code","itemcode","productcode","رقمباركود","الباركود","باركود","الكود","كود","رقمالصنف"];
+ const nameWords=["name","product","item","description","productname","itemname","الصنف","اسمصنف","اسمالصنف","اسمالمنتج","المنتج","اسم"];
+ if(barcodeWords.includes(h))return "code";
+ if(nameWords.includes(h))return "name";
+ return "";
+}
+function cleanCell(value){
+ if(value===null||value===undefined)return "";
+ return String(value).trim();
+}
+function detectColumns(rows){
+ if(!rows.length)return null;
+ let codeCol=-1,nameCol=-1,headerRow=-1;
+ const scanLimit=Math.min(rows.length,5);
+ for(let r=0;r<scanLimit;r++){
+  let c=-1,n=-1;
+  (rows[r]||[]).forEach((v,i)=>{
+   const type=headerType(v);
+   if(type==="code")c=i;
+   if(type==="name")n=i;
+  });
+  if(c>=0&&n>=0){codeCol=c;nameCol=n;headerRow=r;break}
+ }
+ if(codeCol>=0&&nameCol>=0)return{codeCol,nameCol,start:headerRow+1};
+ const width=Math.max(...rows.slice(0,Math.min(rows.length,10)).map(r=>(r||[]).length),0);
+ if(width<2)return null;
+ let bestCode=0,bestScore=-1;
+ for(let c=0;c<width;c++){
+  let numeric=0,filled=0,total=0;
+  rows.slice(0,Math.min(rows.length,30)).forEach(row=>{
+   const v=cleanCell((row||[])[c]);
+   if(!v)return;
+   filled++;
+   if(/^[0-9]+$/.test(v))numeric++;
+   total++;
+  });
+  const score=total?(numeric/total)*0.8+(filled/30)*0.2:0;
+  if(score>bestScore){bestScore=score;bestCode=c}
+ }
+ const other=bestCode===0?1:0;
+ return{codeCol:bestCode,nameCol:other,start:0};
+}
+async function importCatalogFile(file){
+ if(!file)return;
+ if(typeof XLSX==="undefined"){notify(t("dbNoLibrary"));return}
+ try{
+  const data=await file.arrayBuffer();
+  let workbook;
+  if(file.name.toLowerCase().endsWith(".csv")){
+   workbook=XLSX.read(new TextDecoder().decode(data),{type:"string"});
+  }else{
+   workbook=XLSX.read(data,{type:"array",raw:false});
+  }
+  const sheet=workbook.Sheets[workbook.SheetNames[0]];
+  if(!sheet)throw new Error("sheet");
+  const rows=XLSX.utils.sheet_to_json(sheet,{header:1,raw:false,defval:""});
+  const columns=detectColumns(rows);
+  if(!columns){notify(t("dbNoColumns"));return}
+  const unique=new Map();
+  for(let i=columns.start;i<rows.length;i++){
+   const row=rows[i]||[];
+   const code=cleanCell(row[columns.codeCol]);
+   const name=cleanCell(row[columns.nameCol]);
+   if(!code||!name)continue;
+   unique.set(code,name);
+  }
+  const entries=[...unique].map(([code,name])=>({code,name}));
+  if(!entries.length){notify(t("dbNoRows"));return}
+  await saveProductEntries(entries,catalogMode);
+  updateCatalogCount();render();
+  closeDialog("catalogDialog");
+  notify(catalogMode==="replace"?t("dbReplaced"):t("dbImported"));
+ }catch(error){
+  console.error(error);notify(t("dbBadFile"));
+ }finally{
+  $("catalogFile").value="";
+ }
+}
+$("catalogFile").addEventListener("change",event=>{
+ const file=event.target.files&&event.target.files[0];
+ if(file)importCatalogFile(file);
+});
+
 function toggleLanguage(){
  lang=lang==="ar"?"en":"ar";localStorage.setItem("barcodeLang",lang);
  renderLanguage();render();updateScannerDisplay();
  if($("qrModal").classList.contains("show"))updateBarcodeLanguage();
- updateDialogLanguage();
+ updateDialogLanguage();updateCatalogLanguage();
+}
+function updateCatalogLanguage(){
+ $("dbOpenBtn").textContent=t("dbButton");
+ $("catalogTitle").textContent=t("dbTitle");
+ $("catalogMessage").textContent=t("dbMessage");
+ $("mergeModeBtn").textContent=t("dbMerge");
+ $("replaceModeBtn").textContent=t("dbReplace");
+ $("chooseCatalogBtn").textContent=t("dbChoose");
+ $("closeCatalogBtn").textContent=t("dbClose");
+ $("deleteCatalogBtn").textContent=t("dbDelete");
+ updateCatalogCount();setCatalogMode(catalogMode);
 }
 function updateBarcodeLanguage(){
  $("qrTitle").textContent=t("barcodeTitle");
@@ -315,7 +589,7 @@ function renderLanguage(){
  Object.entries(map).forEach(([id,key])=>{if($(id))$(id).textContent=t(key)});
  $("barcodeInput").placeholder=t("barcodePlaceholder");
  $("searchInput").placeholder=t("searchPlaceholder");
- updateQuantityDisplay();updateScannerDisplay();updateDialogLanguage();
+ updateQuantityDisplay();updateScannerDisplay();updateDialogLanguage();updateCatalogLanguage();
 }
 function loadData(){
  try{
@@ -333,7 +607,10 @@ function render(){
  $("listBadge").textContent=records.length+" "+(records.length===1?t("count"):t("countPlural"));
  const list=$("itemsList");list.innerHTML="";
  const search=$("searchInput").value.trim().toLowerCase();
- const filtered=records.map((item,index)=>({...item,originalIndex:index})).filter(item=>item.code.toLowerCase().includes(search));
+ const filtered=records.map((item,index)=>({...item,originalIndex:index})).filter(item=>{
+  const name=productDatabase.get(item.code)||"";
+  return item.code.toLowerCase().includes(search)||name.toLowerCase().includes(search);
+ });
  if(!filtered.length){
   const empty=document.createElement("div");empty.className="empty";
   empty.textContent=records.length?t("noSearch"):t("empty");list.append(empty);return;
@@ -343,8 +620,13 @@ function render(){
   const row=document.createElement("div");row.className="item";
   const info=document.createElement("div");info.className="item-info";
   const barcode=document.createElement("div");barcode.className="barcode";barcode.textContent=item.code;
+  info.append(barcode);
+  const productName=productDatabase.get(item.code);
+  if(productName){
+   const name=document.createElement("div");name.className="product-name";name.textContent=productName;info.append(name);
+  }
   const qty=document.createElement("div");qty.className="qty-label";qty.textContent=t("quantity")+": "+item.qty;
-  info.append(barcode,qty);
+  info.append(qty);
   const actions=document.createElement("div");actions.className="item-actions";
   const qr=document.createElement("button");qr.className="small-btn qr-btn";qr.textContent="▥";
   qr.title=t("barcodeTitle");qr.setAttribute("aria-label",t("barcodeTitle"));qr.onclick=()=>showBarcode(item.code);
@@ -356,14 +638,11 @@ function render(){
 
 /* إنشاء باركود تقليدي */
 function checkBarcodeDigit(code,format){
- const digits=Array.from(code,Number);
- const last=digits.length-1;
- let sum=0;
+ const digits=Array.from(code,Number),last=digits.length-1;let sum=0;
  for(let i=0;i<last;i++){
   let weight=1;
   if(format==="EAN13")weight=i%2===0?1:3;
-  else if(format==="EAN8")weight=i%2===0?3:1;
-  else if(format==="UPC")weight=i%2===0?3:1;
+  else if(format==="EAN8"||format==="UPC")weight=i%2===0?3:1;
   sum+=digits[i]*weight;
  }
  return (10-sum%10)%10===digits[last];
@@ -383,19 +662,11 @@ function showBarcode(code){
   if(typeof JsBarcode==="undefined")throw new Error("JsBarcode unavailable");
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   container.appendChild(svg);
-  JsBarcode(svg,String(code),{
-   format:getBarcodeFormat(String(code)),
-   lineColor:"#000000",background:"#ffffff",
-   width:2,height:72,displayValue:true,
-   font:"Arial",fontSize:16,textMargin:4,margin:8
-  });
- }catch(error){
-  container.innerHTML="";notify(t("barcodeError"));
- }
+  JsBarcode(svg,String(code),{format:getBarcodeFormat(String(code)),lineColor:"#000000",background:"#ffffff",width:2,height:72,displayValue:true,font:"Arial",fontSize:16,textMargin:4,margin:8});
+ }catch(error){container.innerHTML="";notify(t("barcodeError"))}
 }
 function closeQr(){$("qrModal").classList.remove("show");$("qrCode").innerHTML=""}
 function closeQrOnBackdrop(event){if(event.target===$("qrModal"))closeQr()}
-
 function openDialog(id){$(id).classList.add("show")}
 function closeDialog(id){$(id).classList.remove("show");if(id==="editDialog")editingIndex=null}
 function dialogBackdrop(event,id){if(event.target===$(id))closeDialog(id)}
@@ -414,9 +685,8 @@ function saveEditedQuantity(){
 function confirmClear(){records=[];saveData();render();closeDialog("clearDialog")}
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"){
-  if($("editDialog").classList.contains("show"))closeDialog("editDialog");
-  else if($("clearDialog").classList.contains("show"))closeDialog("clearDialog");
-  else if($("qrModal").classList.contains("show"))closeQr();
+  ["editDialog","clearDialog","catalogDialog"].forEach(id=>{if($(id).classList.contains("show"))closeDialog(id)});
+  if($("qrModal").classList.contains("show"))closeQr();
  }
  if(event.key==="Enter"&&$("editDialog").classList.contains("show"))saveEditedQuantity();
 });
@@ -424,9 +694,12 @@ function addBarcode(code,qty=1,fromCamera=false){
  code=String(code||"").trim();qty=Number(qty);
  if(!code||!Number.isSafeInteger(qty)||qty<1){notify(t("invalid"));return false}
  const existing=records.find(x=>x.code===code);
- if(existing){if(!Number.isSafeInteger(existing.qty+qty)){notify(t("invalid"));return false}existing.qty+=qty}
- else records.push({code,qty});
- saveData();render();if(fromCamera){vibrateOnScan();playScanSound()}
+ if(existing){
+  if(!Number.isSafeInteger(existing.qty+qty)){notify(t("invalid"));return false}
+  existing.qty+=qty;
+ }else records.push({code,qty});
+ saveData();render();
+ if(fromCamera){vibrateOnScan();playScanSound()}
  notify(t("added"));return true;
 }
 function addManual(){
@@ -540,31 +813,47 @@ function scrollToList(){$("itemsList").scrollIntoView({behavior:"smooth",block:"
 function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+/* تصدير ثلاثة أعمدة: الباركود واسم الصنف والكمية */
 function exportExcel(){
  if(!records.length){notify(t("noData"));return}
+ const rows=records.map(r=>{
+  const name=productDatabase.get(r.code)||"";
+  return `<tr><td class="barcode-cell">${escapeHTML(r.code)}</td><td class="name-cell">${escapeHTML(name)}</td><td class="quantity-cell">${r.qty}</td></tr>`;
+ }).join("");
  const maxCodeLength=Math.max(...records.map(r=>String(r.code).length));
- const barcodeColumnWidth=Math.max(220,Math.min(1000,maxCodeLength*11+55));
- const rows=records.map(r=>`<tr><td class="barcode-cell">${escapeHTML(r.code)}</td><td class="quantity-cell">${r.qty}</td></tr>`).join("");
+ const barcodeColumnWidth=Math.max(180,Math.min(1000,maxCodeLength*11+55));
  const html=`
  <html><head><meta charset="UTF-8"><style>
  body{font-family:Arial,Tahoma,sans-serif;padding:12px}
  table{border-collapse:collapse;table-layout:auto;direction:rtl;width:auto;mso-table-lspace:0pt;mso-table-rspace:0pt}
- th,td{border:1px solid #333333;padding:10px 14px;height:30px;vertical-align:middle;font-size:12pt;mso-border-alt:solid #333333 .75pt}
- th{background-color:#DCE6F1;color:#17243A;font-weight:bold;text-align:center;vertical-align:middle;white-space:nowrap}
- .barcode-cell{width:${barcodeColumnWidth}px;min-width:${barcodeColumnWidth}px;text-align:center;vertical-align:middle;direction:ltr;white-space:nowrap;mso-number-format:"\\@"}
- .quantity-cell{min-width:120px;width:120px;text-align:center;vertical-align:middle;font-weight:bold;mso-number-format:"0"}
+ th,td{border:1px solid #333;padding:10px 14px;height:30px;vertical-align:middle;font-size:12pt;mso-border-alt:solid #333 .75pt}
+ th{background-color:#DCE6F1;color:#17243A;font-weight:bold;text-align:center;white-space:nowrap}
+ .barcode-cell{width:${barcodeColumnWidth}px;min-width:${barcodeColumnWidth}px;text-align:center;direction:ltr;white-space:nowrap;mso-number-format:"\\@"}
+ .name-cell{min-width:240px;text-align:right;white-space:normal}
+ .quantity-cell{min-width:100px;width:100px;text-align:center;font-weight:bold;mso-number-format:"0"}
  </style></head><body><table>
- <colgroup><col style="width:${barcodeColumnWidth}px"><col style="width:120px"></colgroup>
- <thead><tr><th>${t("excelBarcode")}</th><th>${t("excelQty")}</th></tr></thead>
+ <colgroup><col style="width:${barcodeColumnWidth}px"><col style="width:240px"><col style="width:100px"></colgroup>
+ <thead><tr><th>${t("excelBarcode")}</th><th>${t("excelName")}</th><th>${t("excelQty")}</th></tr></thead>
  <tbody>${rows}</tbody></table></body></html>`;
  const blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Barcode-Quantities.xls";document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download="Shelf-Prices.xls";document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);notify(t("exported"));
 }
 $("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManual()});
 $("searchInput").addEventListener("input",render);
-loadData();renderLanguage();render();
+
+/* تشغيل التطبيق وتحميل القاعدة قبل عرض السجل */
+async function initializeApp(){
+ loadData();
+ renderLanguage();
+ await loadProductDatabase();
+ render();
+ updateCatalogCount();
+}
+initializeApp();
+
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("./sw.js")
