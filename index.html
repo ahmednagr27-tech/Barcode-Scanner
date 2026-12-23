@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,6 +6,9 @@
 <meta name="theme-color" content="#101a30">
 <link rel="manifest" href="./manifest.json">
 <title>Barcode Scanner</title>
+
+<!-- QR Code generator -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -191,6 +193,17 @@ h1{font-size:18px;margin:0}
  background:#293f61;color:white;font-weight:bold;
 }
 .small-btn.delete{background:#702a40}
+
+/* زر QR الصغير داخل سجل الأكواد */
+.small-btn.qr-btn{
+ background:#12617b;
+ border:1px solid #20d4d255;
+ color:#fff;
+ min-width:38px;
+ padding:8px 7px;
+ font-size:14px;
+}
+
 .empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px}
 .list-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;margin-top:9px}
 .list-footer .btn{font-size:12px;padding:11px 5px}
@@ -207,8 +220,62 @@ h1{font-size:18px;margin:0}
 .toast{
  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
  background:#253957;color:white;border:1px solid #4c668c;
- padding:11px 17px;border-radius:12px;display:none;z-index:20;
+ padding:11px 17px;border-radius:12px;display:none;z-index:30;
  max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007;
+}
+
+/* نافذة عرض QR */
+.qr-modal{
+ position:fixed;inset:0;z-index:25;
+ display:none;align-items:center;justify-content:center;
+ padding:20px;background:#020914d9;
+}
+.qr-modal.show{display:flex}
+.qr-box{
+ width:100%;max-width:350px;
+ background:linear-gradient(145deg,#1b3152,#10213c);
+ border:1px solid #426187;border-radius:20px;
+ padding:18px 16px 16px;text-align:center;
+ box-shadow:0 15px 50px #0009;
+ animation:qrAppear .18s ease-out;
+}
+@keyframes qrAppear{
+ from{opacity:0;transform:scale(.94)}
+ to{opacity:1;transform:scale(1)}
+}
+.qr-heading{
+ font-size:16px;font-weight:bold;margin-bottom:6px;
+}
+.qr-description{
+ font-size:11px;color:var(--muted);margin-bottom:14px;
+}
+.qr-paper{
+ background:#fff;border-radius:13px;
+ width:100%;max-width:300px;min-height:280px;
+ margin:0 auto 13px;padding:10px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;
+}
+#qrCode{
+ width:280px;height:280px;
+ display:flex;align-items:center;justify-content:center;
+}
+#qrCode img,#qrCode canvas{
+ display:block!important;
+ width:280px!important;height:280px!important;
+ max-width:100%;
+}
+.qr-number{
+ direction:ltr;word-break:break-all;
+ color:#fff;font-size:15px;font-weight:bold;
+ padding:9px 8px;background:#0b1b31;
+ border:1px solid #355477;border-radius:9px;
+ margin-bottom:13px;
+}
+.qr-close{
+ width:100%;border:0;border-radius:11px;
+ padding:11px;color:#fff;font-weight:bold;
+ background:linear-gradient(110deg,#344967,#263957);
 }
 [dir="ltr"] .brand{direction:ltr}
 [dir="ltr"] .barcode{text-align:left}
@@ -232,6 +299,9 @@ h1{font-size:18px;margin:0}
  .bottom-actions{gap:5px;padding:7px}
  .bottom-actions .btn{font-size:9px}
  .scan-area{height:190px}
+ .item-actions{gap:4px}
+ .small-btn{padding:8px}
+ .small-btn.qr-btn{min-width:34px;padding:8px 5px}
 }
 </style>
 </head>
@@ -346,6 +416,21 @@ h1{font-size:18px;margin:0}
 
 </div>
 
+<!-- نافذة QR المستقلة -->
+<div class="qr-modal" id="qrModal" onclick="closeQrOnBackdrop(event)">
+ <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-heading" id="qrTitle">رمز QR للباركود</div>
+  <div class="qr-description" id="qrDescription">امسح الرمز باستخدام هاتف آخر</div>
+
+  <div class="qr-paper">
+   <div id="qrCode"></div>
+  </div>
+
+  <div class="qr-number" id="qrNumber"></div>
+  <button class="qr-close" onclick="closeQr()" id="qrClose">إغلاق</button>
+ </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -403,7 +488,11 @@ ar:{
  excelBarcode:"الباركود",excelQty:"الكمية",
  count:"صنف",countPlural:"أصناف",
  saved:"يتم حفظ البيانات على هذا الجهاز تلقائيًا",
- sameCode:"تم تسجيل هذا الباركود بالفعل"
+ sameCode:"تم تسجيل هذا الباركود بالفعل",
+ qrTitle:"رمز QR للباركود",
+ qrDescription:"امسح الرمز باستخدام هاتف آخر",
+ qrClose:"إغلاق",
+ qrError:"تعذر إنشاء رمز QR. تحقق من اتصال الإنترنت."
 },
 en:{
  title:"Barcode Scanner",subtitle:"Manage barcodes and quantities easily",
@@ -436,7 +525,11 @@ en:{
  excelBarcode:"Barcode",excelQty:"Quantity",
  count:"item",countPlural:"items",
  saved:"Your data is automatically saved on this device",
- sameCode:"This barcode was already registered"
+ sameCode:"This barcode was already registered",
+ qrTitle:"Barcode QR Code",
+ qrDescription:"Scan this code using another phone",
+ qrClose:"Close",
+ qrError:"Could not create QR code. Check your internet connection."
 }
 };
 
@@ -456,6 +549,12 @@ function toggleLanguage(){
  renderLanguage();
  render();
  updateScannerDisplay();
+
+ if($("qrModal").classList.contains("show")){
+  $("qrTitle").textContent=t("qrTitle");
+  $("qrDescription").textContent=t("qrDescription");
+  $("qrClose").textContent=t("qrClose");
+ }
 }
 
 function renderLanguage(){
@@ -547,6 +646,14 @@ function render(){
   const actions=document.createElement("div");
   actions.className="item-actions";
 
+  // زر QR لكل باركود
+  const qr=document.createElement("button");
+  qr.className="small-btn qr-btn";
+  qr.textContent="▦";
+  qr.title="QR";
+  qr.setAttribute("aria-label","Show QR code");
+  qr.onclick=()=>showQr(item.code);
+
   const edit=document.createElement("button");
   edit.className="small-btn";
   edit.textContent="✏️";
@@ -559,11 +666,58 @@ function render(){
   del.title=t("delete");
   del.onclick=()=>deleteItem(index);
 
-  actions.append(edit,del);
+  actions.append(qr,edit,del);
   row.append(info,actions);
   list.append(row);
  });
 }
+
+/* فتح نافذة QR وتوليده من رقم الباركود نفسه */
+function showQr(code){
+ if(typeof QRCode==="undefined"){
+  notify(t("qrError"));
+  return;
+ }
+
+ const container=$("qrCode");
+ container.innerHTML="";
+
+ $("qrTitle").textContent=t("qrTitle");
+ $("qrDescription").textContent=t("qrDescription");
+ $("qrClose").textContent=t("qrClose");
+ $("qrNumber").textContent=code;
+
+ $("qrModal").classList.add("show");
+
+ try{
+  new QRCode(container,{
+   text:String(code),
+   width:280,
+   height:280,
+   colorDark:"#000000",
+   colorLight:"#ffffff",
+   correctLevel:QRCode.CorrectLevel.H
+  });
+ }catch(error){
+  container.innerHTML="";
+  notify(t("qrError"));
+ }
+}
+
+function closeQr(){
+ $("qrModal").classList.remove("show");
+ $("qrCode").innerHTML="";
+}
+
+function closeQrOnBackdrop(event){
+ if(event.target===$("qrModal"))closeQr();
+}
+
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&$("qrModal").classList.contains("show")){
+  closeQr();
+ }
+});
 
 function addBarcode(code,qty=1,fromCamera=false){
  code=String(code||"").trim();
@@ -922,7 +1076,6 @@ function exportExcel(){
   ...records.map(r=>String(r.code).length)
  );
 
- /* توسيع عمود الباركود حسب أطول كود */
  const barcodeColumnWidth=Math.max(
   220,
   Math.min(1000,maxCodeLength*11+55)
@@ -944,7 +1097,6 @@ function exportExcel(){
     font-family:Arial,Tahoma,sans-serif;
     padding:12px;
    }
-
    table{
     border-collapse:collapse;
     table-layout:auto;
@@ -953,7 +1105,6 @@ function exportExcel(){
     mso-table-lspace:0pt;
     mso-table-rspace:0pt;
    }
-
    th,td{
     border:1px solid #333333;
     padding:10px 14px;
@@ -962,7 +1113,6 @@ function exportExcel(){
     font-size:12pt;
     mso-border-alt:solid #333333 .75pt;
    }
-
    th{
     background-color:#DCE6F1;
     color:#17243A;
@@ -971,7 +1121,6 @@ function exportExcel(){
     vertical-align:middle;
     white-space:nowrap;
    }
-
    .barcode-cell{
     width:${barcodeColumnWidth}px;
     min-width:${barcodeColumnWidth}px;
@@ -981,7 +1130,6 @@ function exportExcel(){
     white-space:nowrap;
     mso-number-format:"\\@";
    }
-
    .quantity-cell{
     min-width:120px;
     width:120px;
@@ -992,21 +1140,18 @@ function exportExcel(){
    }
   </style>
  </head>
-
  <body>
   <table>
    <colgroup>
     <col style="width:${barcodeColumnWidth}px">
     <col style="width:120px">
    </colgroup>
-
    <thead>
     <tr>
      <th>${t("excelBarcode")}</th>
      <th>${t("excelQty")}</th>
     </tr>
    </thead>
-
    <tbody>
     ${rows}
    </tbody>
