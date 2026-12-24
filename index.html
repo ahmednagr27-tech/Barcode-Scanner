@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -588,12 +587,12 @@ $("catalogFile").addEventListener("change",event=>{
  if(file)importCatalogFile(file);
 });
 
-/* إنشاء ملف Excel منسق لسجل الأكواد وقاعدة الأصناف */
+/* إنشاء ملف Excel أبيض وأسود بحدود واضحة لكل الخلايا */
 function downloadStyledExcel(headers,data,filename,hasQuantity=false){
  try{
   const codeLengths=data.map(row=>String(row[0]??"").length);
   const maxCodeLength=Math.max(1,...codeLengths);
-  const barcodeWidth=Math.max(150,maxCodeLength*10+45);
+  const barcodeWidth=Math.max(150,Math.min(420,maxCodeLength*10+45));
   const nameWidth=320;
   const quantityWidth=115;
 
@@ -601,17 +600,16 @@ function downloadStyledExcel(headers,data,filename,hasQuantity=false){
    `<th>${escapeHTML(header)}</th>`
   ).join("");
 
-  const bodyRows=data.map((row,index)=>{
-   const rowColor=index%2===0?"#F0F5FC":"#FFFFFF";
+  const bodyRows=data.map(row=>{
    const barcode=escapeHTML(String(row[0]??""));
    const name=escapeHTML(String(row[1]??""));
    const quantity=hasQuantity?escapeHTML(String(row[2]??"")):"";
 
    return `
     <tr>
-     <td class="barcode-cell" style="background-color:${rowColor}">${barcode}</td>
-     <td class="name-cell" style="background-color:${rowColor}">${name}</td>
-     ${hasQuantity?`<td class="quantity-cell" style="background-color:${rowColor}">${quantity}</td>`:""}
+     <td class="barcode-cell">${barcode}</td>
+     <td class="name-cell">${name}</td>
+     ${hasQuantity?`<td class="quantity-cell">${quantity}</td>`:""}
     </tr>`;
   }).join("");
 
@@ -624,39 +622,49 @@ function downloadStyledExcel(headers,data,filename,hasQuantity=false){
      font-family:Arial,Tahoma,sans-serif;
      padding:15px;
      background:#FFFFFF;
+     color:#000000;
     }
     table{
      border-collapse:collapse;
      table-layout:fixed;
      direction:rtl;
      width:auto;
+     background:#FFFFFF;
      mso-table-lspace:0pt;
      mso-table-rspace:0pt;
     }
     th,td{
-     border:1px solid #8294AC;
-     padding:11px 13px;
-     height:34px;
+     border:1px solid #000000;
+     border-top:1px solid #000000;
+     border-right:1px solid #000000;
+     border-bottom:1px solid #000000;
+     border-left:1px solid #000000;
+     padding:9px 12px;
+     min-height:32px;
      vertical-align:middle;
      font-family:Arial,Tahoma,sans-serif;
      font-size:12pt;
-     mso-border-alt:solid #8294AC 1pt;
+     color:#000000;
+     background-color:#FFFFFF;
+     mso-border-top-alt:solid #000000 1pt;
+     mso-border-right-alt:solid #000000 1pt;
+     mso-border-bottom-alt:solid #000000 1pt;
+     mso-border-left-alt:solid #000000 1pt;
     }
     th{
-     background-color:#17365D;
-     color:#FFFFFF;
      font-weight:bold;
      text-align:center;
      white-space:nowrap;
-     height:40px;
+     background-color:#FFFFFF;
+     color:#000000;
     }
     .barcode-cell{
      width:${barcodeWidth}px;
      text-align:center;
      direction:ltr;
      white-space:nowrap;
-     font-weight:bold;
-     color:#17365D;
+     font-weight:normal;
+     color:#000000;
      mso-number-format:"\\@";
     }
     .name-cell{
@@ -665,14 +673,14 @@ function downloadStyledExcel(headers,data,filename,hasQuantity=false){
      white-space:normal;
      word-wrap:break-word;
      overflow-wrap:break-word;
-     color:#26364B;
+     color:#000000;
     }
     .quantity-cell{
      width:${quantityWidth}px;
      text-align:center;
      white-space:nowrap;
      font-weight:bold;
-     color:#087F8C;
+     color:#000000;
      mso-number-format:"0";
     }
    </style>
