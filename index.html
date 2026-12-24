@@ -199,7 +199,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 <div class="qr-modal" id="qrModal" onclick="closeQrOnBackdrop(event)">
  <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
   <div class="qr-heading" id="qrTitle">الباركود التقليدي</div>
-  <div class="qr-description" id="qrDescription">امسح الخطوط باستخدام جهاز قراءة الباركود</div>
+  <div class="qr-description" id="qrDescription">صنف غير معروف</div>
   <div class="qr-paper"><div id="qrCode"></div></div>
   <div class="qr-number" id="qrNumber"></div>
   <button class="qr-close" onclick="closeQr()" id="qrClose">إغلاق</button>
@@ -231,7 +231,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="deleteCatalogDialogTitle">
   <div class="dialog-icon warning">!</div>
   <div class="dialog-title" id="deleteCatalogDialogTitle">تأكيد حذف قاعدة الأصناف</div>
-  <div class="dialog-message" id="deleteCatalogDialogMessage">هل تريد حذف قاعدة الأصناف بالكامل؟</div>
+  <div class="dialog-message" id="deleteCatalogDialogMessage">هل أنت متأكد من حذف قاعدة الأصناف بالكامل؟ لن يتم حذف سجل الأكواد أو الكميات.</div>
   <div class="dialog-actions">
    <button class="dialog-cancel" onclick="closeDialog('deleteCatalogDialog')" id="deleteCatalogCancel">إلغاء</button>
    <button class="dialog-confirm" onclick="confirmDeleteCatalog()" id="deleteCatalogConfirm">حذف قاعدة الأصناف</button>
@@ -274,6 +274,7 @@ const SCAN_INTERVAL_MS=1500;
 let selectedQty=1,quantityMode="single";
 let lang=localStorage.getItem("barcodeLang")||"ar";
 let editingIndex=null,toastTimer=null;
+let activeBarcode="";
 
 /* قاعدة الأصناف المستقلة */
 const PRODUCT_DB_NAME="ShelfPricesProductsDB";
@@ -306,7 +307,7 @@ ar:{
  noData:"لا توجد بيانات للتصدير",exported:"تم تجهيز ملف Excel",
  excelBarcode:"الباركود",excelQty:"الكمية",excelName:"اسم الصنف",
  count:"صنف",countPlural:"أصناف",
- barcodeTitle:"الباركود التقليدي",barcodeDescription:"امسح الخطوط باستخدام جهاز قراءة الباركود",
+ barcodeTitle:"الباركود التقليدي",barcodeDescription:"صنف غير معروف",
  barcodeClose:"إغلاق",barcodeError:"تعذر إنشاء الباركود. تحقق من الرقم أو اتصال الإنترنت.",
  clearTitle:"تأكيد مسح البيانات",
  clearMessage:"هل أنت متأكد من مسح جميع الأصناف؟ لا يمكن التراجع عن هذه العملية.",
@@ -328,10 +329,10 @@ ar:{
  dbBadFile:"تعذر قراءة الملف. تأكد أنه ملف Excel صالح ويحتوي على عمودين.",
  dbNoRows:"لم يتم العثور على بيانات صالحة. تأكد من وجود الباركود واسم الصنف.",
  dbNoColumns:"لم نتمكن من تحديد عمود الباركود وعمود اسم الصنف.",
- dbSaved:"تم حفظ قاعدة الأصناف",dbStorageError:"تعذر حفظ القاعدة. مساحة التخزين قد تكون غير كافية.",
+ dbSaved:"تم حفظ قاعدة الأصناف",dbStorageError:"تعذر حفظ الاسم في قاعدة الأصناف، لكن تم تسجيل الباركود والكمية.",
  dbModeMerge:"سيتم إضافة الأصناف الجديدة وتحديث الأسماء الموجودة دون حذف بقية القاعدة.",
  dbModeReplace:"سيتم حذف القاعدة القديمة واستبدالها بمحتويات الملف الجديد.",
- unknownName:""
+ unknownName:"صنف غير معروف"
 },
 en:{
  title:"Shelf Prices",subtitle:"Manage barcodes and quantities easily",
@@ -353,7 +354,7 @@ en:{
  deleted:"Product deleted",edited:"Quantity updated",noData:"No data to export",
  exported:"Excel file prepared",excelBarcode:"Barcode",excelQty:"Quantity",
  excelName:"Product Name",count:"item",countPlural:"items",
- barcodeTitle:"Traditional Barcode",barcodeDescription:"Scan the bars using a barcode reader",
+ barcodeTitle:"Traditional Barcode",barcodeDescription:"Unknown product",
  barcodeClose:"Close",barcodeError:"Could not create barcode. Check the number or internet connection.",
  clearTitle:"Confirm data deletion",
  clearMessage:"Are you sure you want to delete all products? This cannot be undone.",
@@ -375,10 +376,10 @@ en:{
  dbBadFile:"Could not read the file. Make sure it is a valid Excel file with two columns.",
  dbNoRows:"No valid data found. Check barcode and product-name columns.",
  dbNoColumns:"Could not identify the barcode and product-name columns.",
- dbSaved:"Product database saved",dbStorageError:"Could not save the database. Storage may be full.",
+ dbSaved:"Product database saved",dbStorageError:"Could not save the product name, but the barcode and quantity were recorded.",
  dbModeMerge:"New products will be added and existing names updated without deleting other products.",
  dbModeReplace:"The old database will be deleted and replaced with the new file.",
- unknownName:""
+ unknownName:"Unknown product"
 }
 };
 
@@ -646,7 +647,8 @@ function updateCatalogLanguage(){
 }
 function updateBarcodeLanguage(){
  $("qrTitle").textContent=t("barcodeTitle");
- $("qrDescription").textContent=t("barcodeDescription");
+ const savedName=activeBarcode?productDatabase.get(activeBarcode):"";
+ $("qrDescription").textContent=savedName||t("unknownName");
  $("qrClose").textContent=t("barcodeClose");
 }
 function updateDialogLanguage(){
@@ -740,6 +742,7 @@ function getBarcodeFormat(code){
  return "CODE128";
 }
 function showBarcode(code){
+ activeBarcode=String(code);
  const container=$("qrCode");container.innerHTML="";
  updateBarcodeLanguage();$("qrNumber").textContent=code;
  $("qrModal").classList.add("show");
@@ -750,7 +753,7 @@ function showBarcode(code){
   JsBarcode(svg,String(code),{format:getBarcodeFormat(String(code)),lineColor:"#000000",background:"#ffffff",width:2,height:72,displayValue:true,font:"Arial",fontSize:16,textMargin:4,margin:8});
  }catch(error){container.innerHTML="";notify(t("barcodeError"))}
 }
-function closeQr(){$("qrModal").classList.remove("show");$("qrCode").innerHTML=""}
+function closeQr(){$("qrModal").classList.remove("show");$("qrCode").innerHTML="";activeBarcode=""}
 function closeQrOnBackdrop(event){if(event.target===$("qrModal"))closeQr()}
 function openDialog(id){$(id).classList.add("show")}
 function closeDialog(id){$(id).classList.remove("show");if(id==="editDialog")editingIndex=null}
@@ -793,12 +796,12 @@ async function addBarcode(code,qty=1,fromCamera=false,productName=""){
   return false;
  }
 
+ let nameSaveFailed=false;
  if(productName){
   try{
    await saveProductEntries([{code,name:productName}],"merge");
   }catch(error){
-   notify(t("dbStorageError"));
-   return false;
+   nameSaveFailed=true;
   }
  }
 
@@ -816,7 +819,7 @@ async function addBarcode(code,qty=1,fromCamera=false,productName=""){
   playScanSound();
  }
 
- notify(t("added"));
+ notify(nameSaveFailed?t("dbStorageError"):t("added"));
  return true;
 }
 
@@ -829,7 +832,9 @@ async function addManual(){
 
  if(success){
   $("barcodeInput").value="";
-  $("productNameInput").value="";
+  if(!productName||productDatabase.get(String(code).trim())===productName){
+   $("productNameInput").value="";
+  }
   $("barcodeInput").focus();
  }
 }
@@ -900,13 +905,18 @@ async function scanFrame(){
        captureBusy=true;
        const qty=quantityMode==="single"?1:selectedQty;
        const productName=$("productNameInput").value.trim();
-       const success=await addBarcode(code,qty,true,productName);
-       if(success){
-        lastCapturedCode=code;
-        lastSuccessfulScanAt=Date.now();
-        if(productName)$("productNameInput").value="";
+       try{
+        const success=await addBarcode(code,qty,true,productName);
+        if(success){
+         lastCapturedCode=code;
+         lastSuccessfulScanAt=Date.now();
+         if(productName&&productDatabase.get(code)===productName){
+          $("productNameInput").value="";
+         }
+        }
+       }finally{
+        captureBusy=false;
        }
-       captureBusy=false;
       }
       updateScannerDisplay();
      }
