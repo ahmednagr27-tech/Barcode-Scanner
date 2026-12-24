@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -587,44 +588,171 @@ $("catalogFile").addEventListener("change",event=>{
  if(file)importCatalogFile(file);
 });
 
+/* إنشاء ملف Excel منسق لسجل الأكواد وقاعدة الأصناف */
+function downloadStyledExcel(headers,data,filename,hasQuantity=false){
+ try{
+  const codeLengths=data.map(row=>String(row[0]??"").length);
+  const maxCodeLength=Math.max(1,...codeLengths);
+  const barcodeWidth=Math.max(150,maxCodeLength*10+45);
+  const nameWidth=320;
+  const quantityWidth=115;
+
+  const headerCells=headers.map(header=>
+   `<th>${escapeHTML(header)}</th>`
+  ).join("");
+
+  const bodyRows=data.map((row,index)=>{
+   const rowColor=index%2===0?"#F0F5FC":"#FFFFFF";
+   const barcode=escapeHTML(String(row[0]??""));
+   const name=escapeHTML(String(row[1]??""));
+   const quantity=hasQuantity?escapeHTML(String(row[2]??"")):"";
+
+   return `
+    <tr>
+     <td class="barcode-cell" style="background-color:${rowColor}">${barcode}</td>
+     <td class="name-cell" style="background-color:${rowColor}">${name}</td>
+     ${hasQuantity?`<td class="quantity-cell" style="background-color:${rowColor}">${quantity}</td>`:""}
+    </tr>`;
+  }).join("");
+
+  const html=`
+  <html>
+  <head>
+   <meta charset="UTF-8">
+   <style>
+    body{
+     font-family:Arial,Tahoma,sans-serif;
+     padding:15px;
+     background:#FFFFFF;
+    }
+    table{
+     border-collapse:collapse;
+     table-layout:fixed;
+     direction:rtl;
+     width:auto;
+     mso-table-lspace:0pt;
+     mso-table-rspace:0pt;
+    }
+    th,td{
+     border:1px solid #8294AC;
+     padding:11px 13px;
+     height:34px;
+     vertical-align:middle;
+     font-family:Arial,Tahoma,sans-serif;
+     font-size:12pt;
+     mso-border-alt:solid #8294AC 1pt;
+    }
+    th{
+     background-color:#17365D;
+     color:#FFFFFF;
+     font-weight:bold;
+     text-align:center;
+     white-space:nowrap;
+     height:40px;
+    }
+    .barcode-cell{
+     width:${barcodeWidth}px;
+     text-align:center;
+     direction:ltr;
+     white-space:nowrap;
+     font-weight:bold;
+     color:#17365D;
+     mso-number-format:"\\@";
+    }
+    .name-cell{
+     width:${nameWidth}px;
+     text-align:right;
+     white-space:normal;
+     word-wrap:break-word;
+     overflow-wrap:break-word;
+     color:#26364B;
+    }
+    .quantity-cell{
+     width:${quantityWidth}px;
+     text-align:center;
+     white-space:nowrap;
+     font-weight:bold;
+     color:#087F8C;
+     mso-number-format:"0";
+    }
+   </style>
+  </head>
+  <body>
+   <table>
+    <colgroup>
+     <col style="width:${barcodeWidth}px">
+     <col style="width:${nameWidth}px">
+     ${hasQuantity?`<col style="width:${quantityWidth}px">`:""}
+    </colgroup>
+    <thead>
+     <tr>${headerCells}</tr>
+    </thead>
+    <tbody>
+     ${bodyRows}
+    </tbody>
+   </table>
+  </body>
+  </html>`;
+
+  const blob=new Blob(["\ufeff",html],{
+   type:"application/vnd.ms-excel;charset=utf-8"
+  });
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  notify(t("exported"));
+ }catch(error){
+  console.error("Excel export error:",error);
+  notify(t("dbBadFile"));
+ }
+}
+
 /* تصدير قاعدة الأصناف فقط */
 function exportCatalogExcel(){
  if(!productDatabase.size){
   notify(t("dbEmpty"));
   return;
  }
- if(typeof XLSX==="undefined"){
-  notify(t("dbNoLibrary"));
+
+ const data=Array.from(
+  productDatabase,
+  ([code,name])=>[String(code),String(name)]
+ );
+
+ downloadStyledExcel(
+  [t("excelBarcode"),t("excelName")],
+  data,
+  "Shelf-Prices-Database.xls",
+  false
+ );
+}
+
+/* تصدير سجل الأكواد والكميات */
+function exportExcel(){
+ if(!records.length){
+  notify(t("noData"));
   return;
  }
 
- try{
-  const rows=[
-   [t("excelBarcode"),t("excelName")],
-   ...Array.from(productDatabase,([code,name])=>[String(code),String(name)])
-  ];
+ const data=records.map(record=>[
+  String(record.code),
+  String(productDatabase.get(record.code)||""),
+  String(record.qty)
+ ]);
 
-  const worksheet=XLSX.utils.aoa_to_sheet(rows);
-  worksheet["!cols"]=[{wch:25},{wch:40}];
-
-  const range=XLSX.utils.decode_range(worksheet["!ref"]);
-  for(let r=1;r<=range.e.r;r++){
-   const cell=worksheet[XLSX.utils.encode_cell({r,c:0})];
-   if(cell){
-    cell.t="s";
-    cell.z="@";
-   }
-  }
-
-  const workbook=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook,worksheet,"Product Database");
-  XLSX.writeFile(workbook,"Shelf-Prices-Database.xlsx");
-
-  notify(t("dbExported"));
- }catch(error){
-  console.error(error);
-  notify(t("dbBadFile"));
- }
+ downloadStyledExcel(
+  [t("excelBarcode"),t("excelName"),t("excelQty")],
+  data,
+  "Shelf-Prices.xls",
+  true
+ );
 }
 
 function toggleLanguage(){
@@ -965,33 +1093,6 @@ function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-/* تصدير ثلاثة أعمدة: الباركود واسم الصنف والكمية */
-function exportExcel(){
- if(!records.length){notify(t("noData"));return}
- const rows=records.map(r=>{
-  const name=productDatabase.get(r.code)||"";
-  return `<tr><td class="barcode-cell">${escapeHTML(r.code)}</td><td class="name-cell">${escapeHTML(name)}</td><td class="quantity-cell">${r.qty}</td></tr>`;
- }).join("");
- const maxCodeLength=Math.max(...records.map(r=>String(r.code).length));
- const barcodeColumnWidth=Math.max(180,Math.min(1000,maxCodeLength*11+55));
- const html=`
- <html><head><meta charset="UTF-8"><style>
- body{font-family:Arial,Tahoma,sans-serif;padding:12px}
- table{border-collapse:collapse;table-layout:auto;direction:rtl;width:auto;mso-table-lspace:0pt;mso-table-rspace:0pt}
- th,td{border:1px solid #333;padding:10px 14px;height:30px;vertical-align:middle;font-size:12pt;mso-border-alt:solid #333 .75pt}
- th{background-color:#DCE6F1;color:#17243A;font-weight:bold;text-align:center;white-space:nowrap}
- .barcode-cell{width:${barcodeColumnWidth}px;min-width:${barcodeColumnWidth}px;text-align:center;direction:ltr;white-space:nowrap;mso-number-format:"\\@"}
- .name-cell{min-width:240px;text-align:right;white-space:normal}
- .quantity-cell{min-width:100px;width:100px;text-align:center;font-weight:bold;mso-number-format:"0"}
- </style></head><body><table>
- <colgroup><col style="width:${barcodeColumnWidth}px"><col style="width:240px"><col style="width:100px"></colgroup>
- <thead><tr><th>${t("excelBarcode")}</th><th>${t("excelName")}</th><th>${t("excelQty")}</th></tr></thead>
- <tbody>${rows}</tbody></table></body></html>`;
- const blob=new Blob(["\ufeff",html],{type:"application/vnd.ms-excel;charset=utf-8"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Shelf-Prices.xls";document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);notify(t("exported"));
-}
 $("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManual()});
 $("productNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManual()});
 $("searchInput").addEventListener("input",render);
