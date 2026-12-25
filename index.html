@@ -73,8 +73,8 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px}
 .list-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;margin-top:9px}
 .list-footer .btn{font-size:12px;padding:11px 5px}
-.bottom-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:9px;background:#10213c;border:1px solid #2b4569;border-radius:14px;flex-shrink:0}
-.bottom-actions .btn{min-height:43px;padding:7px 3px;font-size:10px;display:flex;align-items:center;justify-content:center;gap:3px}
+.bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:9px;background:#10213c;border:1px solid #2b4569;border-radius:14px;flex-shrink:0}
+.bottom-actions .btn{min-height:48px;padding:9px 5px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#253957;color:white;border:1px solid #4c668c;padding:11px 17px;border-radius:12px;display:none;z-index:70;max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007}
 .qr-modal,.dialog-overlay{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:20px;background:#020914d9}
 .qr-modal.show,.dialog-overlay.show{display:flex}
@@ -118,8 +118,8 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 }
 @media(max-width:380px){
  h1{font-size:16px}.mode-btn{padding:6px 7px;font-size:9px}
- .manual-row .btn{padding:0 10px}.bottom-actions{gap:5px;padding:7px}
- .bottom-actions .btn{font-size:9px}.scan-area{height:190px}
+ .manual-row .btn{padding:0 10px}.bottom-actions{gap:6px;padding:7px}
+ .bottom-actions .btn{font-size:10px}.scan-area{height:190px}
  .item-actions{gap:4px}.small-btn{padding:8px}.small-btn.qr-btn{min-width:34px;padding:8px 5px}
  .db-open-btn{font-size:9px;padding:6px}
 }
@@ -134,25 +134,33 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  </div></div>
  <button class="lang" id="langBtn" onclick="toggleLanguage()">EN</button>
 </header>
+
 <div class="stats">
  <div class="stat"><small id="productsLabel">عدد الأصناف</small><strong id="productsCount">0</strong></div>
  <div class="stat"><small id="quantityLabel">إجمالي الكميات</small><strong id="quantityCount">0</strong></div>
 </div>
+
 <section class="card scan-card">
  <div class="card-title" id="scanTitle">📷 مسح الباركود بالكاميرا</div>
  <div class="scan-area">
   <div class="scan-placeholder" id="placeholder"><div class="scan-icon">▥</div><div id="scanMessage">وجه الكاميرا نحو الباركود</div></div>
-  <video id="video" playsinline muted></video><div class="scan-line" id="scanLine"></div>
+  <video id="video" playsinline muted></video>
+  <div class="scan-line" id="scanLine"></div>
  </div>
  <div class="detected">
-  <div style="display:flex;align-items:center;gap:7px;min-width:0"><span class="status-dot" id="statusDot"></span><small id="detectedLabel">آخر باركود تم التعرف عليه</small></div>
+  <div style="display:flex;align-items:center;gap:7px;min-width:0">
+   <span class="status-dot" id="statusDot"></span>
+   <small id="detectedLabel">آخر باركود تم التعرف عليه</small>
+  </div>
   <strong id="detectedCode">---</strong>
  </div>
- <button class="btn capture-btn" id="captureBtn" type="button" disabled>اضغط باستمرار لبدء الالتقاط</button>
- <p class="camera-note" id="cameraNote">شغّل الكاميرا، ثم اضغط باستمرار على الزر أثناء توجيهها للباركود. ارفع إصبعك لإيقاف الالتقاط.</p>
+ <button class="btn capture-btn" id="captureBtn" type="button">📷 افتح الكاميرا</button>
+ <p class="camera-note" id="cameraNote">افتح الكاميرا، ثم اضغط باستمرار على الزر أثناء توجيهها للباركود. ارفع إصبعك لإيقاف الالتقاط.</p>
 </section>
+
 <section class="card quantity-card">
- <div class="quantity-top"><div class="card-title" id="quantityTitle">⚙️ إعداد الكمية</div>
+ <div class="quantity-top">
+  <div class="card-title" id="quantityTitle">⚙️ إعداد الكمية</div>
   <div class="mode-buttons">
    <button class="mode-btn active" id="singleMode" onclick="setMode('single')">قطعة واحدة</button>
    <button class="mode-btn" id="bulkMode" onclick="setMode('bulk')">كمية محددة</button>
@@ -165,6 +173,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  </div>
  <div class="quantity-hint" id="quantityHint">كل قراءة تضيف قطعة واحدة</div>
 </section>
+
 <section class="card manual-card">
  <div class="manual-title" id="manualTitle">✏️ إضافة باركود يدويًا</div>
  <div class="manual-row">
@@ -173,6 +182,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
  </div>
  <input class="search-box product-name-input" id="productNameInput" type="text" placeholder="اسم الصنف (اختياري)" autocomplete="off">
 </section>
+
 <section class="card list-card">
  <div class="list-heading">
   <div class="card-title" id="listTitle">📦 سجل الأكواد</div>
@@ -181,18 +191,19 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
    <span class="list-badge" id="listBadge">0 صنف</span>
   </div>
  </div>
- <div class="search-wrap"><input class="search-box" id="searchInput" type="search" placeholder="🔎 ابحث عن باركود أو اسم صنف..." autocomplete="off"></div>
+ <div class="search-wrap">
+  <input class="search-box" id="searchInput" type="search" placeholder="🔎 ابحث عن باركود أو اسم صنف..." autocomplete="off">
+ </div>
  <div class="items" id="itemsList"><div class="empty" id="emptyMessage">لا توجد أصناف حتى الآن</div></div>
  <div class="list-footer">
   <button class="btn green" onclick="exportExcel()" id="exportBtn">📊 تصدير Excel</button>
   <button class="btn red" onclick="clearAll()" id="clearBtn">🗑️ مسح الكل</button>
  </div>
 </section>
+
 <div class="bottom-actions">
- <button class="btn" id="startBtn" onclick="startScanner()">📷 تشغيل</button>
- <button class="btn secondary" id="stopBtn" onclick="stopScanner()" disabled>⏹ إيقاف</button>
- <button class="btn green" onclick="focusManual()">✏️ إدخال يدوي</button>
- <button class="btn secondary" onclick="scrollToList()">📦 السجل</button>
+ <button class="btn red" id="finishBtn" onclick="finishScanning()">⏹ إنهاء</button>
+ <button class="btn green" id="shareBtn" onclick="shareExcel()">📤 مشاركة البيانات Excel</button>
 </div>
 </div>
 
@@ -250,6 +261,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
   </div>
  </div>
 </div>
+
 <div class="dialog-overlay" id="editDialog" onclick="dialogBackdrop(event,'editDialog')">
  <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="editDialogTitle">
   <div class="dialog-icon">✏️</div>
@@ -262,15 +274,18 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
   </div>
  </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 const $=id=>document.getElementById(id);
+
 let records=[];
 let scanner=null,stream=null,scanActive=false,scanTimer=null,scanningFrame=false;
 let captureRequested=false,captureBusy=false,holdPointer=null;
 let lastCapturedCode="",lastDetectedCode="",readyCode="",lastSuccessfulScanAt=0;
 const SCAN_INTERVAL_MS=1500;
+
 let selectedQty=1,quantityMode="single";
 let lang=localStorage.getItem("barcodeLang")||"ar";
 let editingIndex=null,toastTimer=null;
@@ -290,9 +305,12 @@ ar:{
  title:"ماسح الباركود",subtitle:"إدارة الباركود والكميات بسهولة",
  products:"عدد الأصناف",quantity:"إجمالي الكميات",
  scan:"📷 مسح الباركود بالكاميرا",scanMessage:"وجه الكاميرا نحو الباركود",
- start:"📷 تشغيل",stop:"⏹ إيقاف",detected:"آخر باركود تم التعرف عليه",
- capture:"اضغط باستمرار لبدء الالتقاط",capturing:"جاري الالتقاط... ارفع إصبعك للإيقاف",
- cameraNote:"شغّل الكاميرا، ثم اضغط باستمرار على الزر أثناء توجيهها للباركود. ارفع إصبعك لإيقاف الالتقاط.",
+ openCamera:"📷 افتح الكاميرا",finish:"⏹ إنهاء",
+ shareData:"📤 مشاركة البيانات Excel",
+ detected:"آخر باركود تم التعرف عليه",
+ capture:"اضغط باستمرار لالتقاط الكود",
+ capturing:"جاري الالتقاط... ارفع إصبعك للإيقاف",
+ cameraNote:"افتح الكاميرا، ثم اضغط باستمرار على الزر أثناء توجيهها للباركود. ارفع إصبعك لإيقاف الالتقاط.",
  cameraError:"تعذر تشغيل الكاميرا. تأكد من السماح باستخدامها.",
  unsupported:"المتصفح لا يدعم المسح التلقائي. يمكنك إدخال الباركود يدويًا.",
  quantityTitle:"⚙️ إعداد الكمية",single:"قطعة واحدة",bulk:"كمية محددة",
@@ -305,6 +323,9 @@ ar:{
  edit:"تعديل الكمية",delete:"حذف",invalid:"أدخل باركود وكمية صحيحة.",
  added:"تم تسجيل الباركود بنجاح",deleted:"تم حذف الصنف",edited:"تم تحديث الكمية",
  noData:"لا توجد بيانات للتصدير",exported:"تم تجهيز ملف Excel",
+ shareReady:"تم تجهيز ملف Excel للمشاركة",
+ shareFallback:"المشاركة المباشرة غير مدعومة على هذا الجهاز، تم تنزيل ملف Excel.",
+ shareError:"تعذرت مشاركة الملف. تم تنزيل نسخة Excel.",
  excelBarcode:"الباركود",excelQty:"الكمية",excelName:"اسم الصنف",
  count:"صنف",countPlural:"أصناف",
  barcodeTitle:"الباركود التقليدي",barcodeDescription:"صنف غير معروف",
@@ -338,9 +359,12 @@ en:{
  title:"Shelf Prices",subtitle:"Manage barcodes and quantities easily",
  products:"Products",quantity:"Total Quantity",
  scan:"📷 Scan Barcode with Camera",scanMessage:"Point the camera at the barcode",
- start:"📷 Start",stop:"⏹ Stop",detected:"Last recognized barcode",
- capture:"Press and hold to scan",capturing:"Scanning... release to stop",
- cameraNote:"Start the camera, then press and hold the button while pointing at a barcode. Release to stop scanning.",
+ openCamera:"📷 Open Camera",finish:"⏹ Finish",
+ shareData:"📤 Share Excel Data",
+ detected:"Last recognized barcode",
+ capture:"Press and hold to scan",
+ capturing:"Scanning... release to stop",
+ cameraNote:"Open the camera, then press and hold the button while pointing at a barcode. Release to stop scanning.",
  cameraError:"Could not start camera. Check camera permission.",
  unsupported:"Automatic scanning is not supported. Enter the barcode manually.",
  quantityTitle:"⚙️ Quantity Settings",single:"Single Item",bulk:"Selected Quantity",
@@ -352,7 +376,10 @@ en:{
  export:"📊 Export Excel",clear:"🗑️ Clear All",edit:"Edit Quantity",delete:"Delete",
  invalid:"Enter a valid barcode and quantity.",added:"Barcode registered successfully",
  deleted:"Product deleted",edited:"Quantity updated",noData:"No data to export",
- exported:"Excel file prepared",excelBarcode:"Barcode",excelQty:"Quantity",
+ exported:"Excel file prepared",shareReady:"Excel file is ready to share",
+ shareFallback:"Direct sharing is not supported on this device. The Excel file was downloaded.",
+ shareError:"Could not share the file. An Excel copy was downloaded.",
+ excelBarcode:"Barcode",excelQty:"Quantity",
  excelName:"Product Name",count:"item",countPlural:"items",
  barcodeTitle:"Traditional Barcode",barcodeDescription:"Unknown product",
  barcodeClose:"Close",barcodeError:"Could not create barcode. Check the number or internet connection.",
@@ -384,9 +411,12 @@ en:{
 };
 
 function t(key){return translations[lang][key]}
+
 function notify(message){
- $("toast").textContent=message;$("toast").style.display="block";
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2300);
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").style.display="none",2300);
 }
 
 /* فتح قاعدة البيانات */
@@ -403,18 +433,21 @@ function openProductDB(){
   request.onerror=()=>reject(request.error);
  });
 }
+
 function fallbackLoad(){
  try{
   const data=JSON.parse(localStorage.getItem(PRODUCT_FALLBACK_KEY)||"[]");
   productDatabase=new Map(Array.isArray(data)?data.filter(x=>x&&x.code&&x.name).map(x=>[String(x.code),String(x.name)]):[]);
  }catch(e){productDatabase=new Map()}
 }
+
 function fallbackSave(){
  try{
   localStorage.setItem(PRODUCT_FALLBACK_KEY,JSON.stringify([...productDatabase].map(([code,name])=>({code,name}))));
   return true;
  }catch(e){return false}
 }
+
 async function loadProductDatabase(){
  try{
   const db=await openProductDB();
@@ -429,13 +462,16 @@ async function loadProductDatabase(){
   fallbackLoad();
  }
 }
+
 function saveProductEntries(entries,mode){
  return new Promise((resolve,reject)=>{
   if(!productDB){
    const next=mode==="replace"?new Map():new Map(productDatabase);
    entries.forEach(x=>next.set(x.code,x.name));
-   const old=productDatabase;productDatabase=next;
-   if(fallbackSave())resolve();else{productDatabase=old;reject(new Error("storage"))}
+   const old=productDatabase;
+   productDatabase=next;
+   if(fallbackSave())resolve();
+   else{productDatabase=old;reject(new Error("storage"))}
    return;
   }
   let transaction;
@@ -454,11 +490,14 @@ function saveProductEntries(entries,mode){
   transaction.onabort=()=>reject(transaction.error||new Error("storage"));
  });
 }
+
 function clearProductDatabase(){
  return new Promise((resolve,reject)=>{
   if(!productDB){
-   const old=productDatabase;productDatabase=new Map();
-   if(fallbackSave())resolve();else{productDatabase=old;reject(new Error("storage"))}
+   const old=productDatabase;
+   productDatabase=new Map();
+   if(fallbackSave())resolve();
+   else{productDatabase=old;reject(new Error("storage"))}
    return;
   }
   const transaction=productDB.transaction(PRODUCT_STORE,"readwrite");
@@ -467,12 +506,17 @@ function clearProductDatabase(){
   transaction.onerror=()=>reject(transaction.error);
  });
 }
+
 function updateCatalogCount(){
  $("catalogCount").textContent=productDatabase.size+" "+t("dbCount");
 }
+
 function openCatalog(){
- updateCatalogCount();setCatalogMode(catalogMode);openDialog("catalogDialog");
+ updateCatalogCount();
+ setCatalogMode(catalogMode);
+ openDialog("catalogDialog");
 }
+
 function setCatalogMode(mode){
  catalogMode=mode;
  $("mergeModeBtn").classList.toggle("active",mode==="merge");
@@ -480,12 +524,13 @@ function setCatalogMode(mode){
  $("catalogHelp").textContent=mode==="merge"?t("dbModeMerge")+" "+t("dbHelp"):t("dbModeReplace")+" "+t("dbHelp");
 }
 
-/* حذف قاعدة الأصناف من خلال نافذة داخل التطبيق */
+/* حذف قاعدة الأصناف */
 function deleteCatalog(){
  if(!productDatabase.size){notify(t("dbEmpty"));return}
  updateDialogLanguage();
  openDialog("deleteCatalogDialog");
 }
+
 async function confirmDeleteCatalog(){
  try{
   await clearProductDatabase();
@@ -502,6 +547,7 @@ async function confirmDeleteCatalog(){
 function normalizeHeader(value){
  return String(value||"").toLowerCase().replace(/[\s_\-./\\]+/g,"").replace(/[أإآ]/g,"ا").replace(/[ىي]/g,"ي").replace(/ة/g,"ه").replace(/[ًٌٍَُِّْـ]/g,"").trim();
 }
+
 function headerType(value){
  const h=normalizeHeader(value);
  const barcodeWords=["barcode","barcodes","ean","upc","sku","code","itemcode","productcode","رقمباركود","الباركود","باركود","الكود","كود","رقمالصنف"];
@@ -510,10 +556,12 @@ function headerType(value){
  if(nameWords.includes(h))return "name";
  return "";
 }
+
 function cleanCell(value){
  if(value===null||value===undefined)return "";
  return String(value).trim();
 }
+
 function detectColumns(rows){
  if(!rows.length)return null;
  let codeCol=-1,nameCol=-1,headerRow=-1;
@@ -546,6 +594,7 @@ function detectColumns(rows){
  const other=bestCode===0?1:0;
  return{codeCol:bestCode,nameCol:other,start:0};
 }
+
 async function importCatalogFile(file){
  if(!file)return;
  if(typeof XLSX==="undefined"){notify(t("dbNoLibrary"));return}
@@ -573,148 +622,157 @@ async function importCatalogFile(file){
   const entries=[...unique].map(([code,name])=>({code,name}));
   if(!entries.length){notify(t("dbNoRows"));return}
   await saveProductEntries(entries,catalogMode);
-  updateCatalogCount();render();
+  updateCatalogCount();
+  render();
   closeDialog("catalogDialog");
   notify(catalogMode==="replace"?t("dbReplaced"):t("dbImported"));
  }catch(error){
-  console.error(error);notify(t("dbBadFile"));
+  console.error(error);
+  notify(t("dbBadFile"));
  }finally{
   $("catalogFile").value="";
  }
 }
+
 $("catalogFile").addEventListener("change",event=>{
  const file=event.target.files&&event.target.files[0];
  if(file)importCatalogFile(file);
 });
 
 /* إنشاء ملف Excel أبيض وأسود بحدود واضحة لكل الخلايا */
+function createStyledExcelBlob(headers,data,hasQuantity=false){
+ const codeLengths=data.map(row=>String(row[0]??"").length);
+ const maxCodeLength=Math.max(1,...codeLengths);
+ const barcodeWidth=Math.max(150,Math.min(420,maxCodeLength*10+45));
+ const nameWidth=320;
+ const quantityWidth=115;
+
+ const headerCells=headers.map(header=>
+  `<th>${escapeHTML(header)}</th>`
+ ).join("");
+
+ const bodyRows=data.map(row=>{
+  const barcode=escapeHTML(String(row[0]??""));
+  const name=escapeHTML(String(row[1]??""));
+  const quantity=hasQuantity?escapeHTML(String(row[2]??"")):"";
+
+  return `
+   <tr>
+    <td class="barcode-cell">${barcode}</td>
+    <td class="name-cell">${name}</td>
+    ${hasQuantity?`<td class="quantity-cell">${quantity}</td>`:""}
+   </tr>`;
+ }).join("");
+
+ const html=`
+ <html>
+ <head>
+  <meta charset="UTF-8">
+  <style>
+   body{
+    font-family:Arial,Tahoma,sans-serif;
+    padding:15px;
+    background:#FFFFFF;
+    color:#000000;
+   }
+   table{
+    border-collapse:collapse;
+    table-layout:fixed;
+    direction:rtl;
+    width:auto;
+    background:#FFFFFF;
+    mso-table-lspace:0pt;
+    mso-table-rspace:0pt;
+   }
+   th,td{
+    border:1px solid #000000;
+    border-top:1px solid #000000;
+    border-right:1px solid #000000;
+    border-bottom:1px solid #000000;
+    border-left:1px solid #000000;
+    padding:9px 12px;
+    min-height:32px;
+    vertical-align:middle;
+    font-family:Arial,Tahoma,sans-serif;
+    font-size:12pt;
+    color:#000000;
+    background-color:#FFFFFF;
+    mso-border-top-alt:solid #000000 1pt;
+    mso-border-right-alt:solid #000000 1pt;
+    mso-border-bottom-alt:solid #000000 1pt;
+    mso-border-left-alt:solid #000000 1pt;
+   }
+   th{
+    font-weight:bold;
+    text-align:center;
+    white-space:nowrap;
+    background-color:#FFFFFF;
+    color:#000000;
+   }
+   .barcode-cell{
+    width:${barcodeWidth}px;
+    text-align:center;
+    direction:ltr;
+    white-space:nowrap;
+    font-weight:normal;
+    color:#000000;
+    mso-number-format:"\\@";
+   }
+   .name-cell{
+    width:${nameWidth}px;
+    text-align:right;
+    white-space:normal;
+    word-wrap:break-word;
+    overflow-wrap:break-word;
+    color:#000000;
+   }
+   .quantity-cell{
+    width:${quantityWidth}px;
+    text-align:center;
+    white-space:nowrap;
+    font-weight:bold;
+    color:#000000;
+    mso-number-format:"0";
+   }
+  </style>
+ </head>
+ <body>
+  <table>
+   <colgroup>
+    <col style="width:${barcodeWidth}px">
+    <col style="width:${nameWidth}px">
+    ${hasQuantity?`<col style="width:${quantityWidth}px">`:""}
+   </colgroup>
+   <thead>
+    <tr>${headerCells}</tr>
+   </thead>
+   <tbody>
+    ${bodyRows}
+   </tbody>
+  </table>
+ </body>
+ </html>`;
+
+ return new Blob(["\ufeff",html],{
+  type:"application/vnd.ms-excel;charset=utf-8"
+ });
+}
+
+function downloadExcelBlob(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download=filename;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
 function downloadStyledExcel(headers,data,filename,hasQuantity=false){
  try{
-  const codeLengths=data.map(row=>String(row[0]??"").length);
-  const maxCodeLength=Math.max(1,...codeLengths);
-  const barcodeWidth=Math.max(150,Math.min(420,maxCodeLength*10+45));
-  const nameWidth=320;
-  const quantityWidth=115;
-
-  const headerCells=headers.map(header=>
-   `<th>${escapeHTML(header)}</th>`
-  ).join("");
-
-  const bodyRows=data.map(row=>{
-   const barcode=escapeHTML(String(row[0]??""));
-   const name=escapeHTML(String(row[1]??""));
-   const quantity=hasQuantity?escapeHTML(String(row[2]??"")):"";
-
-   return `
-    <tr>
-     <td class="barcode-cell">${barcode}</td>
-     <td class="name-cell">${name}</td>
-     ${hasQuantity?`<td class="quantity-cell">${quantity}</td>`:""}
-    </tr>`;
-  }).join("");
-
-  const html=`
-  <html>
-  <head>
-   <meta charset="UTF-8">
-   <style>
-    body{
-     font-family:Arial,Tahoma,sans-serif;
-     padding:15px;
-     background:#FFFFFF;
-     color:#000000;
-    }
-    table{
-     border-collapse:collapse;
-     table-layout:fixed;
-     direction:rtl;
-     width:auto;
-     background:#FFFFFF;
-     mso-table-lspace:0pt;
-     mso-table-rspace:0pt;
-    }
-    th,td{
-     border:1px solid #000000;
-     border-top:1px solid #000000;
-     border-right:1px solid #000000;
-     border-bottom:1px solid #000000;
-     border-left:1px solid #000000;
-     padding:9px 12px;
-     min-height:32px;
-     vertical-align:middle;
-     font-family:Arial,Tahoma,sans-serif;
-     font-size:12pt;
-     color:#000000;
-     background-color:#FFFFFF;
-     mso-border-top-alt:solid #000000 1pt;
-     mso-border-right-alt:solid #000000 1pt;
-     mso-border-bottom-alt:solid #000000 1pt;
-     mso-border-left-alt:solid #000000 1pt;
-    }
-    th{
-     font-weight:bold;
-     text-align:center;
-     white-space:nowrap;
-     background-color:#FFFFFF;
-     color:#000000;
-    }
-    .barcode-cell{
-     width:${barcodeWidth}px;
-     text-align:center;
-     direction:ltr;
-     white-space:nowrap;
-     font-weight:normal;
-     color:#000000;
-     mso-number-format:"\\@";
-    }
-    .name-cell{
-     width:${nameWidth}px;
-     text-align:right;
-     white-space:normal;
-     word-wrap:break-word;
-     overflow-wrap:break-word;
-     color:#000000;
-    }
-    .quantity-cell{
-     width:${quantityWidth}px;
-     text-align:center;
-     white-space:nowrap;
-     font-weight:bold;
-     color:#000000;
-     mso-number-format:"0";
-    }
-   </style>
-  </head>
-  <body>
-   <table>
-    <colgroup>
-     <col style="width:${barcodeWidth}px">
-     <col style="width:${nameWidth}px">
-     ${hasQuantity?`<col style="width:${quantityWidth}px">`:""}
-    </colgroup>
-    <thead>
-     <tr>${headerCells}</tr>
-    </thead>
-    <tbody>
-     ${bodyRows}
-    </tbody>
-   </table>
-  </body>
-  </html>`;
-
-  const blob=new Blob(["\ufeff",html],{
-   type:"application/vnd.ms-excel;charset=utf-8"
-  });
-
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  link.href=url;
-  link.download=filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const blob=createStyledExcelBlob(headers,data,hasQuantity);
+  downloadExcelBlob(blob,filename);
   notify(t("exported"));
  }catch(error){
   console.error("Excel export error:",error);
@@ -742,6 +800,15 @@ function exportCatalogExcel(){
  );
 }
 
+/* تجهيز بيانات سجل الأكواد للتصدير والمشاركة */
+function getExcelRecordsData(){
+ return records.map(record=>[
+  String(record.code),
+  String(productDatabase.get(record.code)||""),
+  String(record.qty)
+ ]);
+}
+
 /* تصدير سجل الأكواد والكميات */
 function exportExcel(){
  if(!records.length){
@@ -749,26 +816,74 @@ function exportExcel(){
   return;
  }
 
- const data=records.map(record=>[
-  String(record.code),
-  String(productDatabase.get(record.code)||""),
-  String(record.qty)
- ]);
-
  downloadStyledExcel(
   [t("excelBarcode"),t("excelName"),t("excelQty")],
-  data,
+  getExcelRecordsData(),
   "Shelf-Prices.xls",
   true
  );
 }
 
-function toggleLanguage(){
- lang=lang==="ar"?"en":"ar";localStorage.setItem("barcodeLang",lang);
- renderLanguage();render();updateScannerDisplay();
- if($("qrModal").classList.contains("show"))updateBarcodeLanguage();
- updateDialogLanguage();updateCatalogLanguage();
+/* مشاركة ملف Excel فقط بدون رابط */
+async function shareExcel(){
+ if(!records.length){
+  notify(t("noData"));
+  return;
+ }
+
+ const shareButton=$("shareBtn");
+ if(shareButton.disabled)return;
+
+ shareButton.disabled=true;
+
+ try{
+  const headers=[t("excelBarcode"),t("excelName"),t("excelQty")];
+  const blob=createStyledExcelBlob(headers,getExcelRecordsData(),true);
+  const file=new File([blob],"Shelf-Prices.xls",{
+   type:"application/vnd.ms-excel"
+  });
+
+  if(
+   navigator.share&&
+   navigator.canShare&&
+   navigator.canShare({files:[file]})
+  ){
+   try{
+    await navigator.share({
+     files:[file]
+    });
+    notify(t("shareReady"));
+   }catch(error){
+    if(error&&error.name==="AbortError"){
+     return;
+    }
+    console.error("Excel share error:",error);
+    downloadExcelBlob(blob,"Shelf-Prices.xls");
+    notify(t("shareError"));
+   }
+  }else{
+   downloadExcelBlob(blob,"Shelf-Prices.xls");
+   notify(t("shareFallback"));
+  }
+ }catch(error){
+  console.error("Excel share preparation error:",error);
+  notify(t("dbBadFile"));
+ }finally{
+  shareButton.disabled=false;
+ }
 }
+
+function toggleLanguage(){
+ lang=lang==="ar"?"en":"ar";
+ localStorage.setItem("barcodeLang",lang);
+ renderLanguage();
+ render();
+ updateScannerDisplay();
+ if($("qrModal").classList.contains("show"))updateBarcodeLanguage();
+ updateDialogLanguage();
+ updateCatalogLanguage();
+}
+
 function updateCatalogLanguage(){
  $("dbOpenBtn").textContent=t("dbButton");
  $("catalogTitle").textContent=t("dbTitle");
@@ -779,14 +894,17 @@ function updateCatalogLanguage(){
  $("exportCatalogBtn").textContent=t("dbExport");
  $("closeCatalogBtn").textContent=t("dbClose");
  $("deleteCatalogBtn").textContent=t("dbDelete");
- updateCatalogCount();setCatalogMode(catalogMode);
+ updateCatalogCount();
+ setCatalogMode(catalogMode);
 }
+
 function updateBarcodeLanguage(){
  $("qrTitle").textContent=t("barcodeTitle");
  const savedName=activeBarcode?productDatabase.get(activeBarcode):"";
  $("qrDescription").textContent=savedName||t("unknownName");
  $("qrClose").textContent=t("barcodeClose");
 }
+
 function updateDialogLanguage(){
  $("clearDialogTitle").textContent=t("clearTitle");
  $("clearDialogMessage").textContent=t("clearMessage");
@@ -801,67 +919,142 @@ function updateDialogLanguage(){
  $("deleteCatalogCancel").textContent=t("cancel");
  $("deleteCatalogConfirm").textContent=t("dbDelete");
 }
+
 function renderLanguage(){
- document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
  $("langBtn").textContent=lang==="ar"?"EN":"AR";
- const map={appTitle:"title",appSubtitle:"subtitle",productsLabel:"products",quantityLabel:"quantity",
- scanTitle:"scan",scanMessage:"scanMessage",startBtn:"start",stopBtn:"stop",
- detectedLabel:"detected",quantityTitle:"quantityTitle",singleMode:"single",bulkMode:"bulk",
- manualTitle:"manual",addBtn:"add",listTitle:"list",exportBtn:"export",clearBtn:"clear",cameraNote:"cameraNote"};
- Object.entries(map).forEach(([id,key])=>{if($(id))$(id).textContent=t(key)});
+
+ const map={
+  appTitle:"title",
+  appSubtitle:"subtitle",
+  productsLabel:"products",
+  quantityLabel:"quantity",
+  scanTitle:"scan",
+  scanMessage:"scanMessage",
+  detectedLabel:"detected",
+  quantityTitle:"quantityTitle",
+  singleMode:"single",
+  bulkMode:"bulk",
+  manualTitle:"manual",
+  addBtn:"add",
+  listTitle:"list",
+  exportBtn:"export",
+  clearBtn:"clear",
+  cameraNote:"cameraNote",
+  finishBtn:"finish",
+  shareBtn:"shareData"
+ };
+
+ Object.entries(map).forEach(([id,key])=>{
+  if($(id))$(id).textContent=t(key);
+ });
+
  $("barcodeInput").placeholder=t("barcodePlaceholder");
  $("productNameInput").placeholder=t("productNamePlaceholder");
  $("searchInput").placeholder=t("searchPlaceholder");
- updateQuantityDisplay();updateScannerDisplay();updateDialogLanguage();updateCatalogLanguage();
+
+ updateQuantityDisplay();
+ updateScannerDisplay();
+ updateDialogLanguage();
+ updateCatalogLanguage();
 }
+
 function loadData(){
  try{
   const saved=JSON.parse(localStorage.getItem("barcodeRecords")||"[]");
   records=Array.isArray(saved)?saved.filter(r=>r&&typeof r.code==="string"&&Number.isSafeInteger(r.qty)&&r.qty>0):[];
  }catch(e){records=[]}
 }
+
 function saveData(){
- try{localStorage.setItem("barcodeRecords",JSON.stringify(records))}
- catch(e){notify(lang==="ar"?"تعذر حفظ البيانات على الجهاز":"Could not save data")}
+ try{
+  localStorage.setItem("barcodeRecords",JSON.stringify(records));
+ }catch(e){
+  notify(lang==="ar"?"تعذر حفظ البيانات على الجهاز":"Could not save data");
+ }
 }
+
 function render(){
  $("productsCount").textContent=records.length;
  $("quantityCount").textContent=records.reduce((s,r)=>s+r.qty,0);
  $("listBadge").textContent=records.length+" "+(records.length===1?t("count"):t("countPlural"));
- const list=$("itemsList");list.innerHTML="";
+
+ const list=$("itemsList");
+ list.innerHTML="";
  const search=$("searchInput").value.trim().toLowerCase();
+
  const filtered=records.map((item,index)=>({...item,originalIndex:index})).filter(item=>{
   const name=productDatabase.get(item.code)||"";
   return item.code.toLowerCase().includes(search)||name.toLowerCase().includes(search);
  });
+
  if(!filtered.length){
-  const empty=document.createElement("div");empty.className="empty";
-  empty.textContent=records.length?t("noSearch"):t("empty");list.append(empty);return;
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=records.length?t("noSearch"):t("empty");
+  list.append(empty);
+  return;
  }
+
  filtered.forEach(item=>{
   const index=item.originalIndex;
-  const row=document.createElement("div");row.className="item";
-  const info=document.createElement("div");info.className="item-info";
-  const barcode=document.createElement("div");barcode.className="barcode";barcode.textContent=item.code;
+  const row=document.createElement("div");
+  row.className="item";
+
+  const info=document.createElement("div");
+  info.className="item-info";
+
+  const barcode=document.createElement("div");
+  barcode.className="barcode";
+  barcode.textContent=item.code;
   info.append(barcode);
+
   const productName=productDatabase.get(item.code);
   if(productName){
-   const name=document.createElement("div");name.className="product-name";name.textContent=productName;info.append(name);
+   const name=document.createElement("div");
+   name.className="product-name";
+   name.textContent=productName;
+   info.append(name);
   }
-  const qty=document.createElement("div");qty.className="qty-label";qty.textContent=t("quantity")+": "+item.qty;
+
+  const qty=document.createElement("div");
+  qty.className="qty-label";
+  qty.textContent=t("quantity")+": "+item.qty;
   info.append(qty);
-  const actions=document.createElement("div");actions.className="item-actions";
-  const qr=document.createElement("button");qr.className="small-btn qr-btn";qr.textContent="▥";
-  qr.title=t("barcodeTitle");qr.setAttribute("aria-label",t("barcodeTitle"));qr.onclick=()=>showBarcode(item.code);
-  const edit=document.createElement("button");edit.className="small-btn";edit.textContent="✏️";edit.title=t("edit");edit.onclick=()=>editItem(index);
-  const del=document.createElement("button");del.className="small-btn delete";del.textContent="✕";del.title=t("delete");del.onclick=()=>deleteItem(index);
-  actions.append(qr,edit,del);row.append(info,actions);list.append(row);
+
+  const actions=document.createElement("div");
+  actions.className="item-actions";
+
+  const qr=document.createElement("button");
+  qr.className="small-btn qr-btn";
+  qr.textContent="▥";
+  qr.title=t("barcodeTitle");
+  qr.setAttribute("aria-label",t("barcodeTitle"));
+  qr.onclick=()=>showBarcode(item.code);
+
+  const edit=document.createElement("button");
+  edit.className="small-btn";
+  edit.textContent="✏️";
+  edit.title=t("edit");
+  edit.onclick=()=>editItem(index);
+
+  const del=document.createElement("button");
+  del.className="small-btn delete";
+  del.textContent="✕";
+  del.title=t("delete");
+  del.onclick=()=>deleteItem(index);
+
+  actions.append(qr,edit,del);
+  row.append(info,actions);
+  list.append(row);
  });
 }
 
 /* إنشاء باركود تقليدي */
 function checkBarcodeDigit(code,format){
- const digits=Array.from(code,Number),last=digits.length-1;let sum=0;
+ const digits=Array.from(code,Number),last=digits.length-1;
+ let sum=0;
  for(let i=0;i<last;i++){
   let weight=1;
   if(format==="EAN13")weight=i%2===0?1:3;
@@ -870,6 +1063,7 @@ function checkBarcodeDigit(code,format){
  }
  return (10-sum%10)%10===digits[last];
 }
+
 function getBarcodeFormat(code){
  if(!/^\d+$/.test(code))return "CODE128";
  if(code.length===13&&checkBarcodeDigit(code,"EAN13"))return "EAN13";
@@ -877,42 +1071,109 @@ function getBarcodeFormat(code){
  if(code.length===12&&checkBarcodeDigit(code,"UPC"))return "UPC";
  return "CODE128";
 }
+
 function showBarcode(code){
  activeBarcode=String(code);
- const container=$("qrCode");container.innerHTML="";
- updateBarcodeLanguage();$("qrNumber").textContent=code;
+ const container=$("qrCode");
+ container.innerHTML="";
+ updateBarcodeLanguage();
+ $("qrNumber").textContent=code;
  $("qrModal").classList.add("show");
+
  try{
   if(typeof JsBarcode==="undefined")throw new Error("JsBarcode unavailable");
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   container.appendChild(svg);
-  JsBarcode(svg,String(code),{format:getBarcodeFormat(String(code)),lineColor:"#000000",background:"#ffffff",width:2,height:72,displayValue:true,font:"Arial",fontSize:16,textMargin:4,margin:8});
- }catch(error){container.innerHTML="";notify(t("barcodeError"))}
+  JsBarcode(svg,String(code),{
+   format:getBarcodeFormat(String(code)),
+   lineColor:"#000000",
+   background:"#ffffff",
+   width:2,
+   height:72,
+   displayValue:true,
+   font:"Arial",
+   fontSize:16,
+   textMargin:4,
+   margin:8
+  });
+ }catch(error){
+  container.innerHTML="";
+  notify(t("barcodeError"));
+ }
 }
-function closeQr(){$("qrModal").classList.remove("show");$("qrCode").innerHTML="";activeBarcode=""}
-function closeQrOnBackdrop(event){if(event.target===$("qrModal"))closeQr()}
+
+function closeQr(){
+ $("qrModal").classList.remove("show");
+ $("qrCode").innerHTML="";
+ activeBarcode="";
+}
+
+function closeQrOnBackdrop(event){
+ if(event.target===$("qrModal"))closeQr();
+}
+
 function openDialog(id){$(id).classList.add("show")}
-function closeDialog(id){$(id).classList.remove("show");if(id==="editDialog")editingIndex=null}
-function dialogBackdrop(event,id){if(event.target===$(id))closeDialog(id)}
+
+function closeDialog(id){
+ $(id).classList.remove("show");
+ if(id==="editDialog")editingIndex=null;
+}
+
+function dialogBackdrop(event,id){
+ if(event.target===$(id))closeDialog(id);
+}
+
 function openEditDialog(index){
  if(!records[index])return;
- editingIndex=index;$("editQtyInput").value=records[index].qty;
- updateDialogLanguage();openDialog("editDialog");
- setTimeout(()=>{$("editQtyInput").focus();$("editQtyInput").select()},100);
+ editingIndex=index;
+ $("editQtyInput").value=records[index].qty;
+ updateDialogLanguage();
+ openDialog("editDialog");
+ setTimeout(()=>{
+  $("editQtyInput").focus();
+  $("editQtyInput").select();
+ },100);
 }
+
 function saveEditedQuantity(){
- if(editingIndex===null||!records[editingIndex]){closeDialog("editDialog");return}
- const value=$("editQtyInput").value.trim(),qty=Number(value);
- if(!value||!Number.isSafeInteger(qty)||qty<1){notify(t("invalid"));$("editQtyInput").focus();return}
- records[editingIndex].qty=qty;saveData();render();closeDialog("editDialog");notify(t("edited"));
+ if(editingIndex===null||!records[editingIndex]){
+  closeDialog("editDialog");
+  return;
+ }
+
+ const value=$("editQtyInput").value.trim();
+ const qty=Number(value);
+
+ if(!value||!Number.isSafeInteger(qty)||qty<1){
+  notify(t("invalid"));
+  $("editQtyInput").focus();
+  return;
+ }
+
+ records[editingIndex].qty=qty;
+ saveData();
+ render();
+ closeDialog("editDialog");
+ notify(t("edited"));
 }
-function confirmClear(){records=[];saveData();render();closeDialog("clearDialog")}
+
+function confirmClear(){
+ records=[];
+ saveData();
+ render();
+ closeDialog("clearDialog");
+}
+
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"){
-  ["editDialog","clearDialog","catalogDialog","deleteCatalogDialog"].forEach(id=>{if($(id).classList.contains("show"))closeDialog(id)});
+  ["editDialog","clearDialog","catalogDialog","deleteCatalogDialog"].forEach(id=>{
+   if($(id).classList.contains("show"))closeDialog(id);
+  });
   if($("qrModal").classList.contains("show"))closeQr();
  }
- if(event.key==="Enter"&&$("editDialog").classList.contains("show"))saveEditedQuantity();
+ if(event.key==="Enter"&&$("editDialog").classList.contains("show")){
+  saveEditedQuantity();
+ }
 });
 
 /* تسجيل الباركود وحفظ اسم الصنف إذا تم إدخاله */
@@ -933,6 +1194,7 @@ async function addBarcode(code,qty=1,fromCamera=false,productName=""){
  }
 
  let nameSaveFailed=false;
+
  if(productName){
   try{
    await saveProductEntries([{code,name:productName}],"merge");
@@ -974,78 +1236,194 @@ async function addManual(){
   $("barcodeInput").focus();
  }
 }
+
 function editItem(index){openEditDialog(index)}
-function deleteItem(index){records.splice(index,1);saveData();render();notify(t("deleted"))}
-function clearAll(){if(records.length)openDialog("clearDialog")}
-function vibrateOnScan(){try{if(navigator.vibrate)navigator.vibrate([100,45,70])}catch(e){}}
+
+function deleteItem(index){
+ records.splice(index,1);
+ saveData();
+ render();
+ notify(t("deleted"));
+}
+
+function clearAll(){
+ if(records.length)openDialog("clearDialog");
+}
+
+function vibrateOnScan(){
+ try{
+  if(navigator.vibrate)navigator.vibrate([100,45,70]);
+ }catch(e){}
+}
+
 function playScanSound(){
  try{
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;
-  const context=new AudioContextClass(),oscillator=context.createOscillator(),gain=context.createGain();
-  oscillator.type="sine";oscillator.frequency.setValueAtTime(1450,context.currentTime);
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+
+  const context=new AudioContextClass();
+  const oscillator=context.createOscillator();
+  const gain=context.createGain();
+
+  oscillator.type="sine";
+  oscillator.frequency.setValueAtTime(1450,context.currentTime);
   oscillator.frequency.setValueAtTime(1900,context.currentTime+0.07);
+
   gain.gain.setValueAtTime(0.0001,context.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.25,context.currentTime+0.015);
   gain.gain.exponentialRampToValueAtTime(0.0001,context.currentTime+0.2);
-  oscillator.connect(gain);gain.connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+0.21);
+
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start();
+  oscillator.stop(context.currentTime+0.21);
   oscillator.onended=()=>context.close();
  }catch(e){}
 }
-function setMode(mode){quantityMode=mode;if(mode==="single")selectedQty=1;updateQuantityDisplay()}
-function changeSelectedQty(amount){if(quantityMode!=="bulk")return;selectedQty=Math.max(1,Math.min(999999,selectedQty+amount));updateQuantityDisplay()}
+
+function setMode(mode){
+ quantityMode=mode;
+ if(mode==="single")selectedQty=1;
+ updateQuantityDisplay();
+}
+
+function changeSelectedQty(amount){
+ if(quantityMode!=="bulk")return;
+ selectedQty=Math.max(1,Math.min(999999,selectedQty+amount));
+ updateQuantityDisplay();
+}
+
 function updateQuantityDisplay(){
  $("selectedQty").textContent=selectedQty;
  const single=quantityMode==="single";
- $("singleMode").classList.toggle("active",single);$("bulkMode").classList.toggle("active",!single);
- $("plusBtn").disabled=single;$("minusBtn").disabled=single||selectedQty<=1;
+ $("singleMode").classList.toggle("active",single);
+ $("bulkMode").classList.toggle("active",!single);
+ $("plusBtn").disabled=single;
+ $("minusBtn").disabled=single||selectedQty<=1;
  $("quantityHint").textContent=single?t("singleHint"):t("bulkHint");
 }
+
+/* تحديث الزر الموحد: فتح الكاميرا أو الالتقاط */
 function updateScannerDisplay(){
  $("detectedCode").textContent=readyCode||"---";
  $("statusDot").classList.toggle("ready",!!readyCode);
- $("captureBtn").disabled=!scanActive;$("startBtn").disabled=scanActive;$("stopBtn").disabled=!scanActive;
- $("captureBtn").textContent=captureRequested?t("capturing"):t("capture");
- $("captureBtn").classList.toggle("holding",captureRequested);
+
+ const captureButton=$("captureBtn");
+
+ captureButton.disabled=false;
+
+ if(scanActive){
+  captureButton.textContent=captureRequested?t("capturing"):t("capture");
+  captureButton.classList.toggle("holding",captureRequested);
+ }else{
+  captureButton.textContent=t("openCamera");
+  captureButton.classList.remove("holding");
+ }
 }
+
+/* تشغيل الكاميرا */
 async function startScanner(){
  if(scanActive)return;
- if(!("BarcodeDetector" in window)){notify(t("unsupported"));return}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){notify(t("cameraError"));return}
+
+ if(!("BarcodeDetector" in window)){
+  notify(t("unsupported"));
+  return;
+ }
+
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  notify(t("cameraError"));
+  return;
+ }
+
+ $("captureBtn").disabled=true;
+
  try{
   const formats=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","codabar"];
   let supported=formats;
-  if(BarcodeDetector.getSupportedFormats){const available=await BarcodeDetector.getSupportedFormats();supported=formats.filter(x=>available.includes(x))}
-  if(!supported.length){notify(t("unsupported"));return}
+
+  if(BarcodeDetector.getSupportedFormats){
+   const available=await BarcodeDetector.getSupportedFormats();
+   supported=formats.filter(x=>available.includes(x));
+  }
+
+  if(!supported.length){
+   notify(t("unsupported"));
+   $("captureBtn").disabled=false;
+   return;
+  }
+
   scanner=new BarcodeDetector({formats:supported});
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
-  const video=$("video");video.srcObject=stream;await video.play();
-  $("placeholder").style.display="none";video.style.display="block";$("scanLine").style.display="block";
-  readyCode="";lastDetectedCode="";lastCapturedCode="";lastSuccessfulScanAt=0;
-  captureRequested=false;captureBusy=false;scanActive=true;updateScannerDisplay();scanFrame();
- }catch(error){stopScanner();notify(t("cameraError"))}
+
+  stream=await navigator.mediaDevices.getUserMedia({
+   video:{
+    facingMode:{ideal:"environment"},
+    width:{ideal:1280},
+    height:{ideal:720}
+   },
+   audio:false
+  });
+
+  const video=$("video");
+  video.srcObject=stream;
+  await video.play();
+
+  $("placeholder").style.display="none";
+  video.style.display="block";
+  $("scanLine").style.display="block";
+
+  readyCode="";
+  lastDetectedCode="";
+  lastCapturedCode="";
+  lastSuccessfulScanAt=0;
+  captureRequested=false;
+  captureBusy=false;
+  scanActive=true;
+
+  updateScannerDisplay();
+  scanFrame();
+
+ }catch(error){
+  stopScanner();
+  notify(t("cameraError"));
+ }
 }
+
+/* قراءة الباركود */
 async function scanFrame(){
  if(!scanActive||scanningFrame)return;
+
  scanningFrame=true;
+
  try{
   const video=$("video");
+
   if(video.readyState>=2){
    const codes=await scanner.detect(video);
+
    if(scanActive){
     if(codes.length){
      const code=String(codes[0].rawValue||"").trim();
+
      if(code){
-      readyCode=code;lastDetectedCode=code;
-      const now=Date.now(),cooldownFinished=now-lastSuccessfulScanAt>=SCAN_INTERVAL_MS;
+      readyCode=code;
+      lastDetectedCode=code;
+
+      const now=Date.now();
+      const cooldownFinished=now-lastSuccessfulScanAt>=SCAN_INTERVAL_MS;
+
       if(captureRequested&&!captureBusy&&code!==lastCapturedCode&&cooldownFinished){
        captureBusy=true;
+
        const qty=quantityMode==="single"?1:selectedQty;
        const productName=$("productNameInput").value.trim();
+
        try{
         const success=await addBarcode(code,qty,true,productName);
+
         if(success){
          lastCapturedCode=code;
          lastSuccessfulScanAt=Date.now();
+
          if(productName&&productDatabase.get(code)===productName){
           $("productNameInput").value="";
          }
@@ -1054,55 +1432,132 @@ async function scanFrame(){
         captureBusy=false;
        }
       }
+
       updateScannerDisplay();
      }
     }else{
-     readyCode="";lastDetectedCode="";lastCapturedCode="";updateScannerDisplay();
+     readyCode="";
+     lastDetectedCode="";
+     lastCapturedCode="";
+     updateScannerDisplay();
     }
    }
   }
  }catch(error){
   captureBusy=false;
  }
+
  scanningFrame=false;
+
  if(scanActive)scanTimer=setTimeout(scanFrame,100);
 }
+
+/* الضغط المستمر على زر الالتقاط */
 function beginHold(event){
  if(!scanActive||captureRequested)return;
- event.preventDefault();captureRequested=true;holdPointer=event.pointerId;
- try{$("captureBtn").setPointerCapture(event.pointerId)}catch(e){}
+
+ event.preventDefault();
+ captureRequested=true;
+ holdPointer=event.pointerId;
+
+ try{
+  $("captureBtn").setPointerCapture(event.pointerId);
+ }catch(e){}
+
  updateScannerDisplay();
 }
+
 function endHold(event){
  if(!captureRequested)return;
+
  if(event&&holdPointer!==null&&event.pointerId!==holdPointer)return;
- captureRequested=false;holdPointer=null;updateScannerDisplay();
+
+ captureRequested=false;
+ holdPointer=null;
+ updateScannerDisplay();
 }
+
 const captureButton=$("captureBtn");
+
 captureButton.addEventListener("pointerdown",beginHold);
 captureButton.addEventListener("pointerup",endHold);
 captureButton.addEventListener("pointercancel",endHold);
 captureButton.addEventListener("lostpointercapture",endHold);
 captureButton.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* عند الضغط العادي على الزر والكاميرا مغلقة يتم تشغيلها */
+captureButton.addEventListener("click",()=>{
+ if(!scanActive){
+  startScanner();
+ }
+});
+
+/* إيقاف الكاميرا */
 function stopScanner(){
- captureRequested=false;captureBusy=false;holdPointer=null;scanActive=false;scanningFrame=false;
- if(scanTimer){clearTimeout(scanTimer);scanTimer=null}
- if(stream){stream.getTracks().forEach(track=>track.stop());stream=null}
- const video=$("video");video.pause();video.srcObject=null;video.style.display="none";
- $("placeholder").style.display="block";$("scanLine").style.display="none";
- readyCode="";lastDetectedCode="";lastCapturedCode="";updateScannerDisplay();
+ captureRequested=false;
+ captureBusy=false;
+ holdPointer=null;
+ scanActive=false;
+ scanningFrame=false;
+
+ if(scanTimer){
+  clearTimeout(scanTimer);
+  scanTimer=null;
+ }
+
+ if(stream){
+  stream.getTracks().forEach(track=>track.stop());
+  stream=null;
+ }
+
+ const video=$("video");
+ video.pause();
+ video.srcObject=null;
+ video.style.display="none";
+
+ $("placeholder").style.display="block";
+ $("scanLine").style.display="none";
+
+ readyCode="";
+ lastDetectedCode="";
+ lastCapturedCode="";
+
+ updateScannerDisplay();
 }
+
+/* زر إنهاء: يقفل الكاميرا فقط */
+function finishScanning(){
+ stopScanner();
+}
+
+/* الإدخال اليدوي */
 function focusManual(){
  $("barcodeInput").focus();
  $("barcodeInput").scrollIntoView({behavior:"smooth",block:"center"});
 }
-function scrollToList(){$("itemsList").scrollIntoView({behavior:"smooth",block:"center"})}
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function scrollToList(){
+ $("itemsList").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
-$("barcodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManual()});
-$("productNameInput").addEventListener("keydown",e=>{if(e.key==="Enter")addManual()});
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+$("barcodeInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addManual();
+});
+
+$("productNameInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addManual();
+});
+
 $("searchInput").addEventListener("input",render);
 
 /* تشغيل التطبيق وتحميل القاعدة قبل عرض السجل */
@@ -1113,6 +1568,7 @@ async function initializeApp(){
  render();
  updateCatalogCount();
 }
+
 initializeApp();
 
 if("serviceWorker" in navigator){
