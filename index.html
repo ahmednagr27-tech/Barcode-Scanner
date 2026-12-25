@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -73,7 +74,7 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 .empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:12px}
 .list-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;margin-top:9px}
 .list-footer .btn{font-size:12px;padding:11px 5px}
-.bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:9px;background:#10213c;border:1px solid #2b4569;border-radius:14px;flex-shrink:0}
+.bottom-actions{display:grid;grid-template-columns:1fr;gap:9px;padding:9px;background:#10213c;border:1px solid #2b4569;border-radius:14px;flex-shrink:0}
 .bottom-actions .btn{min-height:48px;padding:9px 5px;font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#253957;color:white;border:1px solid #4c668c;padding:11px 17px;border-radius:12px;display:none;z-index:70;max-width:90%;text-align:center;font-size:12px;box-shadow:0 8px 25px #0007}
 .qr-modal,.dialog-overlay{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:20px;background:#020914d9}
@@ -203,7 +204,6 @@ h1{font-size:18px;margin:0}.subtitle{font-size:10px;color:var(--muted);margin-to
 
 <div class="bottom-actions">
  <button class="btn red" id="finishBtn" onclick="finishScanning()">⏹ إنهاء</button>
- <button class="btn green" id="shareBtn" onclick="shareExcel()">📤 مشاركة البيانات Excel</button>
 </div>
 </div>
 
@@ -306,7 +306,6 @@ ar:{
  products:"عدد الأصناف",quantity:"إجمالي الكميات",
  scan:"📷 مسح الباركود بالكاميرا",scanMessage:"وجه الكاميرا نحو الباركود",
  openCamera:"📷 افتح الكاميرا",finish:"⏹ إنهاء",
- shareData:"📤 مشاركة البيانات Excel",
  detected:"آخر باركود تم التعرف عليه",
  capture:"اضغط باستمرار لالتقاط الكود",
  capturing:"جاري الالتقاط... ارفع إصبعك للإيقاف",
@@ -323,9 +322,6 @@ ar:{
  edit:"تعديل الكمية",delete:"حذف",invalid:"أدخل باركود وكمية صحيحة.",
  added:"تم تسجيل الباركود بنجاح",deleted:"تم حذف الصنف",edited:"تم تحديث الكمية",
  noData:"لا توجد بيانات للتصدير",exported:"تم تجهيز ملف Excel",
- shareReady:"تم تجهيز ملف Excel للمشاركة",
- shareFallback:"المشاركة المباشرة غير مدعومة على هذا الجهاز، تم تنزيل ملف Excel.",
- shareError:"تعذرت مشاركة الملف. تم تنزيل نسخة Excel.",
  excelBarcode:"الباركود",excelQty:"الكمية",excelName:"اسم الصنف",
  count:"صنف",countPlural:"أصناف",
  barcodeTitle:"الباركود التقليدي",barcodeDescription:"صنف غير معروف",
@@ -360,7 +356,6 @@ en:{
  products:"Products",quantity:"Total Quantity",
  scan:"📷 Scan Barcode with Camera",scanMessage:"Point the camera at the barcode",
  openCamera:"📷 Open Camera",finish:"⏹ Finish",
- shareData:"📤 Share Excel Data",
  detected:"Last recognized barcode",
  capture:"Press and hold to scan",
  capturing:"Scanning... release to stop",
@@ -376,9 +371,7 @@ en:{
  export:"📊 Export Excel",clear:"🗑️ Clear All",edit:"Edit Quantity",delete:"Delete",
  invalid:"Enter a valid barcode and quantity.",added:"Barcode registered successfully",
  deleted:"Product deleted",edited:"Quantity updated",noData:"No data to export",
- exported:"Excel file prepared",shareReady:"Excel file is ready to share",
- shareFallback:"Direct sharing is not supported on this device. The Excel file was downloaded.",
- shareError:"Could not share the file. An Excel copy was downloaded.",
+ exported:"Excel file prepared",
  excelBarcode:"Barcode",excelQty:"Quantity",
  excelName:"Product Name",count:"item",countPlural:"items",
  barcodeTitle:"Traditional Barcode",barcodeDescription:"Unknown product",
@@ -800,7 +793,7 @@ function exportCatalogExcel(){
  );
 }
 
-/* تجهيز بيانات سجل الأكواد للتصدير والمشاركة */
+/* تجهيز بيانات سجل الأكواد للتصدير */
 function getExcelRecordsData(){
  return records.map(record=>[
   String(record.code),
@@ -822,55 +815,6 @@ function exportExcel(){
   "Shelf-Prices.xls",
   true
  );
-}
-
-/* مشاركة ملف Excel فقط بدون رابط */
-async function shareExcel(){
- if(!records.length){
-  notify(t("noData"));
-  return;
- }
-
- const shareButton=$("shareBtn");
- if(shareButton.disabled)return;
-
- shareButton.disabled=true;
-
- try{
-  const headers=[t("excelBarcode"),t("excelName"),t("excelQty")];
-  const blob=createStyledExcelBlob(headers,getExcelRecordsData(),true);
-  const file=new File([blob],"Shelf-Prices.xls",{
-   type:"application/vnd.ms-excel"
-  });
-
-  if(
-   navigator.share&&
-   navigator.canShare&&
-   navigator.canShare({files:[file]})
-  ){
-   try{
-    await navigator.share({
-     files:[file]
-    });
-    notify(t("shareReady"));
-   }catch(error){
-    if(error&&error.name==="AbortError"){
-     return;
-    }
-    console.error("Excel share error:",error);
-    downloadExcelBlob(blob,"Shelf-Prices.xls");
-    notify(t("shareError"));
-   }
-  }else{
-   downloadExcelBlob(blob,"Shelf-Prices.xls");
-   notify(t("shareFallback"));
-  }
- }catch(error){
-  console.error("Excel share preparation error:",error);
-  notify(t("dbBadFile"));
- }finally{
-  shareButton.disabled=false;
- }
 }
 
 function toggleLanguage(){
@@ -942,8 +886,7 @@ function renderLanguage(){
   exportBtn:"export",
   clearBtn:"clear",
   cameraNote:"cameraNote",
-  finishBtn:"finish",
-  shareBtn:"shareData"
+  finishBtn:"finish"
  };
 
  Object.entries(map).forEach(([id,key])=>{
@@ -1525,9 +1468,10 @@ function stopScanner(){
  updateScannerDisplay();
 }
 
-/* زر إنهاء: يقفل الكاميرا فقط */
+/* زر إنهاء: إيقاف الكاميرا فقط */
 function finishScanning(){
  stopScanner();
+ notify(lang==="ar"?"تم إيقاف الكاميرا":"Camera stopped");
 }
 
 /* الإدخال اليدوي */
